@@ -11,12 +11,13 @@ import {
   HeartHandshake,
   Megaphone,
   Settings,
+  Home,
 } from "lucide-react";
 
 export const navigation = [
   {
     section: "Overview",
-    items: [{ label: "Dashboard", path: "/", icon: LayoutDashboard }],
+    items: [{ label: "Dashboard", path: "/dashboard", icon: LayoutDashboard }],
   },
   {
     section: "Teaching",
@@ -45,13 +46,21 @@ export const navigation = [
   },
 ];
 
+export const familyNavigation = [
+  { section: "Overview", items: [{ label: "Family Overview", path: "/family", icon: Home }] },
+];
+
+export function getNavigation(user) {
+  return user?.role === "TEACHER" ? navigation : familyNavigation;
+}
+
 export const settingsItem = { label: "Settings", path: "/settings", icon: Settings };
 
 export function getPageTitle(pathname) {
-  const items = [...navigation.flatMap((group) => group.items), settingsItem];
+  const items = [...[...navigation, ...familyNavigation].flatMap((group) => group.items), settingsItem];
 
   const match = items.find((item) =>
-    item.path === "/" ? pathname === "/" : pathname.startsWith(item.path),
+    item.path === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.path),
   );
 
   return match ? match.label : "";

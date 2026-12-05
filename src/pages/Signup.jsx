@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { getRoleHomePath } from "../utils/user";
 
 const MIN_PASSWORD_LENGTH = 8;
+
+const ROLES = [
+  { value: "TEACHER", label: "Teacher" },
+  { value: "PARENT", label: "Parent" },
+  { value: "STUDENT", label: "Student" },
+];
 
 function Signup() {
   const { user, loading, signup } = useAuth();
 
   const [form, setForm] = useState({
+    role: "TEACHER",
     firstName: "",
     lastName: "",
     email: "",
@@ -20,7 +28,7 @@ function Signup() {
   if (loading) return null;
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getRoleHomePath(user)} replace />;
   }
 
   const updateField = (field) => (event) =>
@@ -48,6 +56,7 @@ function Signup() {
         lastName: form.lastName.trim(),
         email: form.email.trim(),
         password: form.password,
+        role: form.role,
       });
     } catch (err) {
       setError(err.message);
@@ -62,14 +71,30 @@ function Signup() {
           <div className="brand-mark">E</div>
           <div>
             <div className="brand-name">EduBridge</div>
-            <div className="brand-role">Teacher Workspace</div>
+            <div className="brand-role">Teachers, parents and students</div>
           </div>
         </div>
 
         <h1>Create your account</h1>
         <p className="page-description">
-          Set up a teacher account to start using EduBridge.
+          Choose your role to set up an EduBridge account.
         </p>
+
+        <fieldset className="role-picker">
+          <legend>I am a</legend>
+          {ROLES.map((role) => (
+            <label key={role.value} className="role-option">
+              <input
+                type="radio"
+                name="role"
+                value={role.value}
+                checked={form.role === role.value}
+                onChange={updateField("role")}
+              />
+              {role.label}
+            </label>
+          ))}
+        </fieldset>
 
         <div className="form-row">
           <label className="form-field">

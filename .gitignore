@@ -28,3 +28,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local tooling and scratch output
+.taste-skill/
+.agents/
+shots/
+.claude/
+skills-lock.json

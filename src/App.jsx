@@ -52,9 +52,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
-          {/* Teacher workspace */}
           <Route element={<TeacherLayout />}>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/classes" element={<Classes />} />
             <Route path="/classes/:classId" element={<ClassDetail />} />
             <Route path="/students" element={<Students />} />

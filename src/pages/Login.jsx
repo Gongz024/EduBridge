@@ -37,13 +37,13 @@ function Login() {
           <div className="brand-mark">E</div>
           <div>
             <div className="brand-name">EduBridge</div>
-            <div className="brand-role">Parent–Teacher–Student Platform</div>
+            <div className="brand-role">Teachers, parents and students</div>
           </div>
         </div>
 
         <h1>Sign in</h1>
         <p className="page-description">
-          Sign in with your registered EduBridge account.
+          Use your EduBridge account to continue.
         </p>
 
         <label className="form-field">

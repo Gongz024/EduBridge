@@ -40,7 +40,7 @@ function Topbar() {
     <header className="topbar">
       <div className="topbar-left">
         <div className="breadcrumb">
-          <span>Teacher Workspace</span>
+          <span>{user.role === "TEACHER" ? "Teacher Workspace" : `${getRoleLabel(user)} View`}</span>
 
           {pageTitle && (
             <>

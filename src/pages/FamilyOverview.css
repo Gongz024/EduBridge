@@ -1,0 +1,143 @@
+.family-page {
+  display: grid;
+  gap: 20px;
+}
+
+.family-card {
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.family-card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.family-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.family-list {
+  display: grid;
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.family-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.family-list li:first-child {
+  border-top: 0;
+}
+
+.family-list li div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.family-list li span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.family-announcement p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.family-score {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.family-list .pill-ok {
+  color: var(--color-success);
+  background: var(--color-primary-light);
+}
+
+.family-list .pill-warn {
+  color: var(--color-warning);
+  background: #f8efe0;
+}
+
+.family-list .pill-bad {
+  color: var(--color-danger);
+  background: #f7e6e4;
+}
+
+.child-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.child-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.child-tab.active {
+  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.link-child-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.link-child-fields label {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.link-child-fields input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.link-child-fields .primary-button {
+  width: auto;
+  min-height: 40px;
+  justify-content: center;
+}

@@ -5,6 +5,7 @@ import Topbar from "../components/layout/Topbar";
 import { useAuth } from "../context/useAuth";
 import { getRoleHomePath } from "../utils/user";
 
+// roles: who may open the pages inside; anyone else goes to their own home.
 function TeacherLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();

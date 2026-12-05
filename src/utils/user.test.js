@@ -3,7 +3,7 @@ import { getRoleHomePath } from "./user";
 
 describe("role dashboard routing", () => {
   it.each([
-    ["TEACHER", "/"],
+    ["TEACHER", "/dashboard"],
     ["STUDENT", "/student"],
     ["PARENT", "/parent"],
   ])("routes %s to its dashboard", (role, expectedPath) => {

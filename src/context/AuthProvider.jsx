@@ -82,7 +82,7 @@ export function AuthProvider({ children }) {
   const signup = useCallback(
     async (details) =>
       completeAuth(
-        await authApi.signup({ ...details, role: "TEACHER" }),
+        await authApi.signup(details),
       ),
     [completeAuth],
   );

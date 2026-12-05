@@ -76,11 +76,11 @@ class PriorityWorkflowApiTest {
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"firstName":"Bad","lastName":"Role","email":"bad-role@example.test",
+                                {"firstName":"Public","lastName":"Parent","email":"public-parent@example.test",
                                  "password":"Presentation123!","role":"PARENT"}
                                 """))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value("Public sign-up is only available for teacher accounts."));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.role").value("PARENT"));
 
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)
