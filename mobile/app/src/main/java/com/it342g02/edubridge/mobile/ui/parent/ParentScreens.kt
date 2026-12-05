@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.FamilyRestroom
@@ -23,7 +22,6 @@ import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.it342g02.edubridge.mobile.data.model.FamilyLearningMission
 import com.it342g02.edubridge.mobile.data.model.ParentStudent
@@ -44,7 +41,6 @@ import com.it342g02.edubridge.mobile.data.repository.MissionWithProgress
 import com.it342g02.edubridge.mobile.data.repository.StudentOverview
 import com.it342g02.edubridge.mobile.ui.components.ChipTone
 import com.it342g02.edubridge.mobile.ui.components.EduCard
-import com.it342g02.edubridge.mobile.ui.components.EduTextField
 import com.it342g02.edubridge.mobile.ui.components.EmptyState
 import com.it342g02.edubridge.mobile.ui.components.ErrorPanel
 import com.it342g02.edubridge.mobile.ui.components.FormDialog
@@ -80,13 +76,7 @@ class ParentState(
     val select: (Long) -> Unit,
     val overview: Loader<StudentOverview?>,
     val missions: Loader<List<MissionWithProgress>>,
-) {
-    fun reloadAll() {
-        children.reload()
-        overview.reload()
-        missions.reload()
-    }
-}
+)
 
 @Composable
 fun rememberParentState(user: User): ParentState {
@@ -104,11 +94,11 @@ fun rememberParentState(user: User): ParentState {
 }
 
 // ---------------------------------------------------------------------------
-// Child selector + linking
+// Child selector
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ChildSelector(state: ParentState, onAddChild: () -> Unit) {
+private fun ChildSelector(state: ParentState) {
     val links = state.children.data.orEmpty()
     Row(
         Modifier
@@ -129,66 +119,29 @@ private fun ChildSelector(state: ParentState, onAddChild: () -> Unit) {
                 ),
             )
         }
-        FilterChip(
-            selected = false,
-            onClick = onAddChild,
-            label = { Text("Add child", style = MaterialTheme.typography.labelLarge) },
-            leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.padding(0.dp)) },
-            colors = FilterChipDefaults.filterChipColors(containerColor = EduColors.Surface),
-        )
     }
 }
 
-@Composable
-private fun LinkChildDialog(state: ParentState, onDismiss: () -> Unit) {
-    val repo = LocalAppContainer.current.repository
-    val actions = rememberActionRunner()
-    var email by rememberSaveable { mutableStateOf("") }
-    var relationship by rememberSaveable { mutableStateOf("Parent") }
-
-    FormDialog(
-        title = "Link your child",
-        confirmText = "Link",
-        busy = actions.busy,
-        confirmEnabled = email.contains("@"),
-        onDismiss = onDismiss,
-        onConfirm = {
-            actions.run("Child linked", onSuccess = { onDismiss(); state.reloadAll() }) {
-                val link = repo.linkChild(state.user, email, relationship.trim())
-                link.id?.let(state.select)
-            }
-        },
-    ) {
-        Text(
-            "Enter the email your child uses for their EduBridge student account.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        EduTextField("Child's email", email, { email = it }, keyboardType = KeyboardType.Email)
-        EduTextField("Relationship", relationship, { relationship = it }, placeholder = "Mother, Father, Guardian...")
-    }
-}
-
-/** Header shared by all parent tabs: page heading, child selector and the link dialog. */
+/** Header shared by all parent tabs: page heading and linked-child selector. */
 private fun LazyListScope.parentHeader(
     state: ParentState,
     eyebrow: String,
     title: String,
     description: String,
-    onAddChild: () -> Unit,
 ) {
     item {
         PageHeading(eyebrow, title, description)
         Spacer(Modifier.height(10.dp))
-        ChildSelector(state, onAddChild)
+        ChildSelector(state)
     }
     if (state.children.data.isNullOrEmpty()) {
         item {
             EduCard {
                 EmptyState(
                     Icons.Outlined.FamilyRestroom,
-                    "Link your child's account",
-                    "Add your child using the email from their student account to follow their classes.",
-                ) { PrimaryButton("Add child", onAddChild, icon = Icons.Outlined.Add) }
+                    "No linked children",
+                    "Ask the student's Teacher to associate your account with the student.",
+                )
             }
         }
     }
@@ -215,15 +168,13 @@ private fun <T> ChildSection(loader: Loader<T>, content: @Composable (T) -> Unit
 
 @Composable
 fun ParentHomeScreen(user: User, state: ParentState, onOpen: (String) -> Unit) {
-    var adding by rememberSaveable { mutableStateOf(false) }
-
     LoadedList(state.children) { links ->
         parentHeader(
             state,
             Dates.todayEyebrow(),
             "${Dates.greeting()}, ${user.firstName}!",
             "Stay connected with your child's learning.",
-        ) { adding = true }
+        )
 
         if (links.isNotEmpty()) {
             item {
@@ -233,8 +184,6 @@ fun ParentHomeScreen(user: User, state: ParentState, onOpen: (String) -> Unit) {
             }
         }
     }
-
-    if (adding) LinkChildDialog(state) { adding = false }
 }
 
 @Composable
@@ -292,7 +241,6 @@ private fun ChildSnapshot(o: StudentOverview, state: ParentState, onOpen: (Strin
 fun ParentMissionsScreen(state: ParentState) {
     val repo = LocalAppContainer.current.repository
     val actions = rememberActionRunner()
-    var adding by rememberSaveable { mutableStateOf(false) }
     var confirming by remember { mutableStateOf<FamilyLearningMission?>(null) }
 
     LoadedList(state.children) { links ->
@@ -301,7 +249,7 @@ fun ParentMissionsScreen(state: ParentState) {
             "ENGAGEMENT",
             "Family Missions",
             "Short learning activities to complete together at home.",
-        ) { adding = true }
+        )
 
         if (links.isNotEmpty()) {
             item {
@@ -318,9 +266,6 @@ fun ParentMissionsScreen(state: ParentState) {
             }
         }
     }
-
-    if (adding) LinkChildDialog(state) { adding = false }
-
     confirming?.let { mission ->
         val link = state.selected
         FormDialog(
@@ -384,15 +329,13 @@ private fun MissionCard(item: MissionWithProgress, onComplete: () -> Unit) {
 
 @Composable
 fun ParentProgressScreen(state: ParentState) {
-    var adding by rememberSaveable { mutableStateOf(false) }
-
     LoadedList(state.children) { links ->
         parentHeader(
             state,
             "ACADEMIC",
             "${state.selected?.student?.firstName ?: "Child"}'s Progress",
             "Grades, attendance and rewards across all classes.",
-        ) { adding = true }
+        )
 
         if (links.isNotEmpty()) {
             when (val s = state.overview.state) {
@@ -401,6 +344,4 @@ fun ParentProgressScreen(state: ParentState) {
             }
         }
     }
-
-    if (adding) LinkChildDialog(state) { adding = false }
 }

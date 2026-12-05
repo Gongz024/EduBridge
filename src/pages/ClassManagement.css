@@ -1,0 +1,274 @@
+.management-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.management-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.management-heading h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 27px;
+  letter-spacing: -0.03em;
+}
+
+.management-heading .eyebrow {
+  margin-top: 0;
+}
+
+.management-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.management-button:hover {
+  background: var(--color-primary-dark);
+}
+
+.management-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.management-button-secondary {
+  border-color: var(--color-border);
+  background: #fff;
+  color: var(--color-text);
+}
+
+.management-button-secondary:hover {
+  background: #f7f8f5;
+}
+
+.management-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.management-class-card {
+  display: flex;
+  min-height: 165px;
+  flex-direction: column;
+  color: var(--color-text);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.management-class-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.management-card-kicker {
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.management-class-card h2,
+.management-form h2,
+.management-empty h2 {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.management-class-card p,
+.management-empty p {
+  margin: 8px 0 18px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.management-link-label {
+  margin-top: auto;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.management-form {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.management-form h2 {
+  margin: 0;
+}
+
+.management-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.management-form label span {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.management-form input,
+.management-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.management-form input:focus,
+.management-form select:focus {
+  outline: 2px solid var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+
+.management-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.management-message {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.management-error {
+  border: 1px solid #efc8c4;
+  background: #fff4f2;
+  color: var(--color-danger);
+}
+
+.management-success {
+  border: 1px solid #c9e2d9;
+  background: #eff8f4;
+  color: var(--color-primary-dark);
+}
+
+.management-table-wrap {
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.management-table th,
+.management-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.management-table th {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.management-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.management-table td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-text-muted);
+}
+
+.management-text-button {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-danger);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.management-text-button:hover {
+  border-color: var(--color-danger);
+}
+
+.management-roster-class {
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.management-back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.management-empty {
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .management-heading {
+    flex-direction: column;
+  }
+
+  .management-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .management-card {
+    padding: 17px;
+  }
+}

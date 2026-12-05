@@ -1,7 +1,9 @@
+
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
 import Topbar from "../components/layout/Topbar";
 import { useAuth } from "../context/useAuth";
+import { getRoleHomePath } from "../utils/user";
 
 function TeacherLayout() {
   const { user, loading } = useAuth();
@@ -11,6 +13,10 @@ function TeacherLayout() {
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (user.role !== "TEACHER") {
+    return <Navigate to={getRoleHomePath(user)} replace />;
   }
 
   return (

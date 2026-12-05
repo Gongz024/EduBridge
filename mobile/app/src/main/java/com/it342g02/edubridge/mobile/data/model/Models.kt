@@ -85,6 +85,7 @@ data class LearningMaterial(
     val id: Long? = null,
     val lesson: Lesson? = null,
     val materialName: String? = null,
+    val description: String? = null,
     val materialType: String? = null,
     val fileUrl: String? = null,
     val createdAt: String? = null,

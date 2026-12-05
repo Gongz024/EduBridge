@@ -227,11 +227,12 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
             ),
         )
 
-    suspend fun addMaterial(lessonId: Long, name: String, type: String, url: String) =
+    suspend fun addMaterial(lessonId: Long, name: String, description: String, type: String, url: String) =
         api.createLearningMaterial(
             LearningMaterial(
                 lesson = Lesson(id = lessonId),
                 materialName = name,
+                description = description.ifBlank { null },
                 materialType = type.ifBlank { null },
                 fileUrl = url.ifBlank { null },
                 createdAt = Dates.nowIso(),
@@ -530,23 +531,6 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
         }
 
     suspend fun children(parentId: Long): List<ParentStudent> = api.parentStudents(parentId = parentId)
-
-    /** Parents link a child by the email the child signed up with. */
-    suspend fun linkChild(parent: User, childEmail: String, relationship: String): ParentStudent {
-        val email = childEmail.trim().lowercase()
-        val student = api.users(Role.STUDENT).firstOrNull { it.email?.lowercase() == email }
-            ?: error("No student account uses $email. Ask your child to sign up first.")
-        if (api.parentStudents(parentId = parent.id).any { it.student?.id == student.id }) {
-            error("${student.fullName} is already linked to your account.")
-        }
-        return api.createParentStudent(
-            ParentStudent(
-                parent = User(id = parent.id),
-                student = User(id = student.id),
-                relationshipType = relationship.ifBlank { "Parent" },
-            ),
-        )
-    }
 
     suspend fun missionsForChild(link: ParentStudent): List<MissionWithProgress> = coroutineScope {
         val studentId = link.student?.id ?: return@coroutineScope emptyList()

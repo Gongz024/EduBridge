@@ -1,0 +1,204 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { classesApi, studentClassesApi, usersApi } from "../api";
+import "./ClassManagement.css";
+
+function ClassDetail() {
+  const { classId: routeClassId } = useParams();
+  const classId = Number(routeClassId);
+  const [schoolClass, setSchoolClass] = useState(null);
+  const [enrollments, setEnrollments] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [studentId, setStudentId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const fetchClass = useCallback(async () => {
+    if (!Number.isSafeInteger(classId) || classId <= 0) {
+      throw new Error("This class address is invalid.");
+    }
+
+    return Promise.all([
+      classesApi.get(classId),
+      studentClassesApi.list({ classId }),
+      usersApi.list({ role: "STUDENT" }),
+    ]);
+  }, [classId]);
+
+  const loadClass = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [classData, roster, studentAccounts] = await fetchClass();
+      setSchoolClass(classData);
+      setEnrollments(roster);
+      setStudents(studentAccounts);
+    } catch (requestError) {
+      setError(requestError.message || "Unable to load this class.");
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchClass]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchClass()
+      .then(([classData, roster, studentAccounts]) => {
+        if (cancelled) return;
+        setSchoolClass(classData);
+        setEnrollments(roster);
+        setStudents(studentAccounts);
+      })
+      .catch((requestError) => {
+        if (!cancelled) setError(requestError.message || "Unable to load this class.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchClass]);
+
+  async function enrollStudent(event) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!studentId) {
+      setError("Choose a student to enroll.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await studentClassesApi.create({
+        student: { id: Number(studentId) },
+        schoolClass: { id: classId },
+      });
+      setStudentId("");
+      setSuccess("Student enrolled.");
+      await loadClass();
+    } catch (requestError) {
+      setError(requestError.message || "Unable to enroll this student.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function removeStudent(enrollment) {
+    const name = [enrollment.student?.firstName, enrollment.student?.lastName].filter(Boolean).join(" ");
+    if (!window.confirm(`Remove ${name || "this student"} from the class?`)) return;
+
+    setError("");
+    setSuccess("");
+    try {
+      await studentClassesApi.remove(enrollment.id);
+      setSuccess("Student removed from the class.");
+      await loadClass();
+    } catch (requestError) {
+      setError(requestError.message || "Unable to remove this student.");
+    }
+  }
+
+  const enrolledIds = new Set(enrollments.map((entry) => entry.student?.id));
+  const availableStudents = students.filter((student) => !enrolledIds.has(student.id));
+
+  if (loading) {
+    return <section className="management-page"><div className="management-card" role="status">Loading class…</div></section>;
+  }
+
+  if (error && !schoolClass) {
+    return (
+      <section className="management-page">
+        <Link className="management-back-link" to="/classes">← Back to classes</Link>
+        <div className="management-card">
+          <p className="management-error" role="alert">{error}</p>
+          <button className="management-button management-button-secondary" onClick={loadClass} type="button">
+            Try again
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="management-page">
+      <Link className="management-back-link" to="/classes">← Back to classes</Link>
+      <header className="management-heading">
+        <div>
+          <p className="eyebrow">CLASS ROSTER</p>
+          <h1>{schoolClass?.className}</h1>
+          <p className="page-description">
+            {[schoolClass?.gradeLevel, schoolClass?.schoolYear].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      </header>
+
+      {error && <p className="management-message management-error" role="alert">{error}</p>}
+      {success && <p className="management-message management-success" role="status">{success}</p>}
+
+      <form className="management-card management-form" onSubmit={enrollStudent}>
+        <h2>Enroll a student</h2>
+        {availableStudents.length ? (
+          <>
+            <label>
+              Student account
+              <select required value={studentId} onChange={(event) => setStudentId(event.target.value)}>
+                <option value="">Select a student</option>
+                {availableStudents.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {[student.firstName, student.lastName].filter(Boolean).join(" ")} — {student.email}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="management-button" disabled={submitting} type="submit">
+              {submitting ? "Enrolling…" : "Enroll student"}
+            </button>
+          </>
+        ) : (
+          <p className="management-empty">There are no un-enrolled student accounts available.</p>
+        )}
+      </form>
+
+      <div className="management-card">
+        <h2>Students ({enrollments.length})</h2>
+        {enrollments.length === 0 ? (
+          <p className="management-empty">No students are enrolled in this class yet.</p>
+        ) : (
+          <div className="management-table-wrap">
+            <table className="management-table">
+              <thead>
+                <tr><th>Student</th><th>Email</th><th>Enrolled</th><th><span className="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                {enrollments.map((enrollment) => (
+                  <tr key={enrollment.id}>
+                    <td>{[enrollment.student?.firstName, enrollment.student?.lastName].filter(Boolean).join(" ") || "Student"}</td>
+                    <td>{enrollment.student?.email || "—"}</td>
+                    <td>{enrollment.enrollmentDate || "—"}</td>
+                    <td>
+                      <button
+                        className="management-text-button"
+                        onClick={() => removeStudent(enrollment)}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default ClassDetail;

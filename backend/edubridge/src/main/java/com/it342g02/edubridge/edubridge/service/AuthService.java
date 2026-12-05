@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.it342g02.edubridge.edubridge.dto.AuthResponse;
 import com.it342g02.edubridge.edubridge.dto.LoginRequest;
 import com.it342g02.edubridge.edubridge.dto.SignupRequest;
+import com.it342g02.edubridge.edubridge.entity.Role;
 import com.it342g02.edubridge.edubridge.entity.User;
 import com.it342g02.edubridge.edubridge.security.JwtService;
 
@@ -20,11 +21,15 @@ public class AuthService {
     }
 
     public AuthResponse signup(SignupRequest request) {
+        if (request == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Account details are required.");
+        }
         requireText(request.firstName(), "First name");
         requireText(request.lastName(), "Last name");
         requireText(request.email(), "Email");
-        if (request.role() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role is required.");
+        if (request.role() != null && request.role() != Role.TEACHER) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Public sign-up is only available for teacher accounts.");
         }
 
         User user = new User();
@@ -32,11 +37,11 @@ public class AuthService {
         user.setLastName(request.lastName().trim());
         user.setEmail(request.email());
         user.setPasswordHash(request.password());
-        user.setRole(request.role());
+        user.setRole(Role.TEACHER);
         user.setPhoneNumber(request.phoneNumber());
         user.setPreferredLanguage(request.preferredLanguage());
 
-        User saved = userService.createUser(user);
+        User saved = userService.createTeacherAccount(user);
         return new AuthResponse(jwtService.generateToken(saved), saved);
     }
 

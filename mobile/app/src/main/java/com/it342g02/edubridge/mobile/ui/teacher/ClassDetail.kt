@@ -393,6 +393,7 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
     val materials = rememberLoader(lesson.id) { repo.materials(lesson.id!!) }
     var adding by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
+    var description by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf("") }
     var url by rememberSaveable { mutableStateOf("") }
 
@@ -400,15 +401,16 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
         title = lesson.title ?: "Lesson",
         confirmText = if (adding) "Add material" else "Close",
         busy = actions.busy,
-        confirmEnabled = !adding || name.isNotBlank(),
+        confirmEnabled = !adding
+                || (name.isNotBlank() && description.isNotBlank() && type.isNotBlank() && url.isNotBlank()),
         onDismiss = onDismiss,
         onConfirm = {
             if (!adding) {
                 onDismiss()
             } else {
                 actions.run("Material added", onSuccess = {
-                    adding = false; name = ""; type = ""; url = ""; materials.reload()
-                }) { repo.addMaterial(lesson.id!!, name.trim(), type.trim(), url.trim()) }
+                    adding = false; name = ""; description = ""; type = ""; url = ""; materials.reload()
+                }) { repo.addMaterial(lesson.id!!, name.trim(), description.trim(), type.trim(), url.trim()) }
             }
         },
     ) {
@@ -433,6 +435,7 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
 
         if (adding) {
             EduTextField("Name", name, { name = it })
+            EduTextField("Description", description, { description = it }, singleLine = false, minLines = 2)
             EduTextField("Type", type, { type = it }, placeholder = "PDF, Video, Link...")
             EduTextField("Link", url, { url = it }, keyboardType = KeyboardType.Uri, placeholder = "https://")
         } else {

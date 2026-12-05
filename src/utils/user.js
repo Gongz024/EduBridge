@@ -1,5 +1,8 @@
+
 export function getFullName(user) {
-  return [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+  return [user?.firstName, user?.lastName]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function getInitials(user) {
@@ -9,4 +12,20 @@ export function getInitials(user) {
 export function getRoleLabel(user) {
   const role = user?.role ?? "";
   return role.charAt(0) + role.slice(1).toLowerCase();
+}
+
+export function getRoleHomePath(user) {
+  switch (user?.role) {
+    case "TEACHER":
+      return "/";
+
+    case "STUDENT":
+      return "/student";
+
+    case "PARENT":
+      return "/parent";
+
+    default:
+      return "/login";
+  }
 }

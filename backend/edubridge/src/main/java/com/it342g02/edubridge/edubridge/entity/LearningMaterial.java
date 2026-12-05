@@ -18,6 +18,9 @@ public class LearningMaterial {
     @Column(name = "material_name", nullable = false)
     private String materialName;
 
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
     @Column(name = "material_type", nullable = false)
     private String materialType;
 
@@ -57,6 +60,14 @@ public class LearningMaterial {
 
     public void setMaterialName(String materialName) {
         this.materialName = materialName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getMaterialType() {

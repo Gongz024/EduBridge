@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { getRoleHomePath } from "../utils/user";
 
 function Login() {
   const { user, loading, login } = useAuth();
-  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,7 +14,7 @@ function Login() {
   if (loading) return null;
 
   if (user) {
-    return <Navigate to={location.state?.from?.pathname ?? "/"} replace />;
+  return <Navigate to={getRoleHomePath(user)} replace />;
   }
 
   async function handleSubmit(event) {
@@ -37,13 +37,13 @@ function Login() {
           <div className="brand-mark">E</div>
           <div>
             <div className="brand-name">EduBridge</div>
-            <div className="brand-role">Teacher Workspace</div>
+            <div className="brand-role">Parent–Teacher–Student Platform</div>
           </div>
         </div>
 
         <h1>Sign in</h1>
         <p className="page-description">
-          Use your EduBridge teacher account to continue.
+          Sign in with your registered EduBridge account.
         </p>
 
         <label className="form-field">

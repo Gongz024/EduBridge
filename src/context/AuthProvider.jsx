@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { authApi } from "../api";
 import {
@@ -8,11 +9,10 @@ import {
 } from "../api/token";
 import { AuthContext } from "./AuthContext";
 
-const TEACHER_ONLY_MESSAGE = "This workspace is for teacher accounts only.";
+const VALID_ROLES = ["TEACHER", "STUDENT", "PARENT"];
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  // true while a stored token is being checked against the server
   const [loading, setLoading] = useState(() => Boolean(getToken()));
 
   const logout = useCallback(() => {
@@ -20,13 +20,13 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  // Log out automatically when the API rejects the token
+  // Automatically log out when the API rejects the stored JWT.
   useEffect(() => {
     setUnauthorizedHandler(logout);
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
-  // Restore the session from a stored token
+  // Restore the authenticated session from the stored JWT.
   useEffect(() => {
     if (!getToken()) return undefined;
 
@@ -37,14 +37,19 @@ export function AuthProvider({ children }) {
       .then((currentUser) => {
         if (cancelled) return;
 
-        if (currentUser.role === "TEACHER") {
+        if (VALID_ROLES.includes(currentUser?.role)) {
           setUser(currentUser);
         } else {
           clearToken();
+          setUser(null);
         }
       })
       .catch(() => {
-        // a 401 already cleared the token; other errors leave the user signed out
+        // Invalid tokens are handled by the unauthorized handler.
+        // Other errors leave the user signed out.
+        if (!cancelled) {
+          setUser(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -55,9 +60,10 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Complete login or signup after validating the returned account.
   const completeAuth = useCallback(({ token, user: authUser }) => {
-    if (authUser.role !== "TEACHER") {
-      throw new Error(TEACHER_ONLY_MESSAGE);
+    if (!token || !VALID_ROLES.includes(authUser?.role)) {
+      throw new Error("Invalid authentication response or account role.");
     }
 
     setToken(token);
@@ -67,13 +73,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(
-    async (email, password) => completeAuth(await authApi.login(email, password)),
+    async (email, password) =>
+      completeAuth(await authApi.login(email, password)),
     [completeAuth],
   );
 
+  // Public registration remains restricted to teacher accounts.
   const signup = useCallback(
     async (details) =>
-      completeAuth(await authApi.signup({ ...details, role: "TEACHER" })),
+      completeAuth(
+        await authApi.signup({ ...details, role: "TEACHER" }),
+      ),
     [completeAuth],
   );
 
@@ -82,5 +92,9 @@ export function AuthProvider({ children }) {
     [user, loading, login, signup, logout],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

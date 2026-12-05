@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.it342g02.edubridge.edubridge.entity.Role;
 import com.it342g02.edubridge.edubridge.entity.User;
+import com.it342g02.edubridge.edubridge.repository.ParentStudentRepository;
+import com.it342g02.edubridge.edubridge.repository.StudentClassRepository;
 import com.it342g02.edubridge.edubridge.repository.UserRepository;
 
 @Service
@@ -16,15 +18,40 @@ public class UserService {
 
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final StudentClassRepository studentClassRepository;
+    private final ParentStudentRepository parentStudentRepository;
 
-    public UserService(UserRepository repository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository repository,
+                       PasswordEncoder passwordEncoder,
+                       StudentClassRepository studentClassRepository,
+                       ParentStudentRepository parentStudentRepository) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.studentClassRepository = studentClassRepository;
+        this.parentStudentRepository = parentStudentRepository;
     }
 
-    // Create
-    // The JSON field "password" is mapped to passwordHash; the raw value is hashed here before saving.
-    public User createUser(User user) {
+    public User createTeacherAccount(User user) {
+        user.setRole(Role.TEACHER);
+        return saveNewUser(user);
+    }
+
+    public User provisionUser(User actor, User user) {
+        requireTeacher(actor);
+        if (user == null || (user.getRole() != Role.STUDENT && user.getRole() != Role.PARENT)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Teachers can provision student or parent accounts only.");
+        }
+        return saveNewUser(user);
+    }
+
+    private User saveNewUser(User user) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Account details are required.");
+        }
+        requireText(user.getFirstName(), "First name");
+        requireText(user.getLastName(), "Last name");
+        requireText(user.getEmail(), "Email");
         String rawPassword = user.getPasswordHash();
         requireValidPassword(rawPassword);
 
@@ -34,13 +61,28 @@ public class UserService {
         }
 
         user.setId(null);
+        user.setFirstName(user.getFirstName().trim());
+        user.setLastName(user.getLastName().trim());
+        user.setCreatedAt(null);
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
         return repository.save(user);
     }
 
-    // Read
-    public User getUserById(Long id) {
-        return repository.findById(id).orElse(null);
+    public User getUserById(User actor, Long id) {
+        User found = repository.findById(id).orElse(null);
+        if (found == null || actor == null) {
+            return null;
+        }
+        if (actor.getId().equals(id)
+                || (actor.getRole() == Role.PARENT
+                    && parentStudentRepository.existsByParent_IdAndStudent_Id(actor.getId(), id))
+                || (actor.getRole() == Role.TEACHER
+                    && found.getRole() == Role.STUDENT
+                    && !studentClassRepository
+                            .findBySchoolClass_Teacher_IdAndStudent_Id(actor.getId(), id).isEmpty())) {
+            return found;
+        }
+        return null;
     }
 
     public List<User> getAllUsers(Role role) {
@@ -50,41 +92,44 @@ public class UserService {
         return repository.findAll();
     }
 
-    // Update
-    public User updateUser(Long id, User user) {
-        return repository.findById(id).map(existing -> {
-            user.setEmail(normalizeEmail(user.getEmail()));
-            if (user.getEmail() != null) {
-                repository.findByEmail(user.getEmail())
-                        .filter(other -> !other.getId().equals(id))
-                        .ifPresent(other -> {
-                            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered.");
-                        });
-            }
-
-            user.setId(id);
-            if (user.getCreatedAt() == null) {
-                user.setCreatedAt(existing.getCreatedAt());
-            }
-
-            String rawPassword = user.getPasswordHash();
-            if (rawPassword == null || rawPassword.isBlank()) {
-                user.setPasswordHash(existing.getPasswordHash());
-            } else {
-                requireValidPassword(rawPassword);
-                user.setPasswordHash(passwordEncoder.encode(rawPassword));
-            }
-            return repository.save(user);
-        }).orElse(null);
+    public User updateUser(User actor, Long id, User changes) {
+        if (actor == null || !actor.getId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can update only your own profile.");
+        }
+        User existing = repository.findById(id).orElse(null);
+        if (existing == null) {
+            return null;
+        }
+        if (changes == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile details are required.");
+        }
+        requireText(changes.getFirstName(), "First name");
+        requireText(changes.getLastName(), "Last name");
+        existing.setFirstName(changes.getFirstName().trim());
+        existing.setLastName(changes.getLastName().trim());
+        existing.setPhoneNumber(changes.getPhoneNumber());
+        existing.setPreferredLanguage(changes.getPreferredLanguage());
+        return repository.save(existing);
     }
 
-    // Delete
-    public boolean deleteUser(Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+    public boolean deleteUser(User actor, Long id) {
+        requireTeacher(actor);
+        User user = repository.findById(id).orElse(null);
+        if (user == null) {
+            return false;
         }
-        return false;
+        if (user.getRole() == Role.TEACHER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Teacher accounts cannot be deleted here.");
+        }
+        boolean hasClassEnrollments = user.getRole() == Role.STUDENT
+                && !studentClassRepository.findByStudent_Id(id).isEmpty();
+        boolean hasParentLinks = parentStudentRepository.existsByParent_IdOrStudent_Id(id, id);
+        if (hasClassEnrollments || hasParentLinks) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Remove this account's class and family links before deleting it.");
+        }
+        repository.delete(user);
+        return true;
     }
 
     // Authentication
@@ -102,6 +147,18 @@ public class UserService {
         if (rawPassword == null || rawPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+        }
+    }
+
+    private void requireText(String value, String label) {
+        if (value == null || value.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + " is required.");
+        }
+    }
+
+    private void requireTeacher(User actor) {
+        if (actor == null || actor.getRole() != Role.TEACHER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can provision accounts.");
         }
     }
 

@@ -31,7 +31,9 @@ export const badgesApi = resource("/badges");
 // filters: ?userId=
 export const userBadgesApi = resource("/user-badges");
 // filters: ?parentId= | ?studentId=
-export const parentStudentsApi = resource("/parent-students");
+export const parentStudentsApi = {
+  ...resource("/parent-students"),
+};
 // filters: ?teacherId=
 export const classesApi = resource("/classes");
 // filters: ?classId= | ?studentId=

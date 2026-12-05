@@ -10,4 +10,6 @@ import com.it342g02.edubridge.edubridge.entity.ParentStudent;
 public interface ParentStudentRepository extends JpaRepository<ParentStudent, Long> {
     List<ParentStudent> findByParent_Id(Long parentId);
     List<ParentStudent> findByStudent_Id(Long studentId);
+    boolean existsByParent_IdAndStudent_Id(Long parentId, Long studentId);
+    boolean existsByParent_IdOrStudent_Id(Long parentId, Long studentId);
 }
