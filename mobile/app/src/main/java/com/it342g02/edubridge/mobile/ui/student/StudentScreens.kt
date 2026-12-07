@@ -54,7 +54,7 @@ import com.it342g02.edubridge.mobile.ui.theme.EduColors
 import com.it342g02.edubridge.mobile.util.Dates
 
 @Composable
-fun StudentHomeScreen(user: User, overview: Loader<StudentOverview>, onOpen: (String) -> Unit) {
+fun StudentHomeScreen(user: User, overview: Loader<StudentOverview>, onOpen: (String) -> Unit, onJoinClass: () -> Unit) {
     LoadedList(overview) { o ->
         item {
             PageHeading(
@@ -73,6 +73,24 @@ fun StudentHomeScreen(user: User, overview: Loader<StudentOverview>, onOpen: (St
                     Triple("Badges", o.badges.size.toString(), Icons.Outlined.EmojiEvents),
                 ),
             )
+        }
+
+        item {
+            EduCard {
+                SectionHeader("My classes", "Classes you are enrolled in") {
+                    LinkButton("Join a class") { onJoinClass() }
+                }
+                if (o.classes.isEmpty()) {
+                    EmptyState(Icons.Outlined.School, "No classes yet", "Tap Join a class to ask a teacher to enroll you.")
+                }
+                o.classes.forEach { c ->
+                    ListItemRow(
+                        title = c.className ?: "Class",
+                        subtitle = listOfNotNull(c.teacher?.fullName, c.gradeLevel).joinToString(" · "),
+                        icon = Icons.Outlined.School,
+                    )
+                }
+            }
         }
 
         item {

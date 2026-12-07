@@ -1,15 +1,15 @@
-import { NavLink } from "react-router-dom";
-import { LogOut } from "lucide-react";
-import { getNavigation, settingsItem } from "../../config/navigation";
+import { NavLink, useLocation } from "react-router-dom";
+import { getNavigation, isActivePath, settingsItem } from "../../config/navigation";
 import { useAuth } from "../../context/useAuth";
-import { getFullName, getInitials, getRoleLabel } from "../../utils/user";
+import { getRoleLabel } from "../../utils/user";
 
 function navClassName({ isActive }) {
   return `nav-item ${isActive ? "active" : ""}`;
 }
 
 function Sidebar() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { pathname } = useLocation();
   const SettingsIcon = settingsItem.icon;
 
   return (
@@ -36,8 +36,8 @@ function Sidebar() {
               return (
                 <NavLink
                   to={item.path}
-                  end={item.path === "/dashboard"}
-                  className={navClassName}
+                  end={item.end}
+                  className={() => navClassName({ isActive: isActivePath(item, pathname) })}
                   key={item.path}
                 >
                   <Icon size={18} strokeWidth={1.8} />
@@ -49,27 +49,12 @@ function Sidebar() {
         ))}
       </nav>
 
+      {/* profile and log out live in the top bar's account menu */}
       <div className="sidebar-bottom">
-        {user?.role === "TEACHER" && (
-          <NavLink to={settingsItem.path} className={navClassName}>
-            <SettingsIcon size={18} strokeWidth={1.8} />
-            <span>{settingsItem.label}</span>
-          </NavLink>
-        )}
-
-        <button type="button" className="nav-item nav-button" onClick={logout}>
-          <LogOut size={18} strokeWidth={1.8} />
-          <span>Log out</span>
-        </button>
-
-        <div className="teacher-profile">
-          <div className="teacher-avatar">{getInitials(user)}</div>
-
-          <div className="teacher-info">
-            <strong>{getFullName(user)}</strong>
-            <span>{getRoleLabel(user)}</span>
-          </div>
-        </div>
+        <NavLink to={settingsItem.path} className={navClassName}>
+          <SettingsIcon size={18} strokeWidth={1.8} />
+          <span>{settingsItem.label}</span>
+        </NavLink>
       </div>
     </aside>
   );

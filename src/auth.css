@@ -14,20 +14,20 @@
   margin-bottom: 6px;
   padding: 0;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
 .role-option {
   padding: 10px 6px;
 
-  background: #f7f8f5;
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 
   color: var(--color-text-muted);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-align: center;
 
@@ -49,16 +49,6 @@
 .role-option:has(input:focus-visible) {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-/* Sidebar logout button (reuses .nav-item) */
-.nav-button {
-  width: 100%;
-
-  border: 0;
-  background: transparent;
-
-  text-align: left;
 }
 
 /* Login page */
@@ -98,7 +88,7 @@
 .login-card h1 {
   margin: 0;
 
-  font-size: 24px;
+  font-size: 1.5rem;
   letter-spacing: -0.02em;
 }
 
@@ -109,7 +99,7 @@
   gap: 6px;
   margin-top: 18px;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -120,13 +110,13 @@
 
   padding: 0 12px;
 
-  background: #f7f8f5;
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 
   color: var(--color-text);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .form-field input:focus {
@@ -139,7 +129,7 @@
 
   color: var(--color-danger);
 
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .primary-button {
@@ -152,9 +142,9 @@
   border-radius: var(--radius-sm);
 
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -180,7 +170,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 

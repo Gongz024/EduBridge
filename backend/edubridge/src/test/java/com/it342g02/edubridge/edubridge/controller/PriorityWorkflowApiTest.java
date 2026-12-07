@@ -441,6 +441,69 @@ class PriorityWorkflowApiTest {
                 .andExpect(status().isCreated());
     }
 
+    @Test
+    void studentsAskToJoinAClassAndOnlyItsTeacherAnswers() throws Exception {
+        SchoolClass schoolClass = classRequest(teacher, "Science");
+        schoolClass = schoolClassRepository.save(schoolClass);
+        long classId = schoolClass.getId();
+        String body = "{\"schoolClass\":{\"id\":" + classId + "}}";
+
+        mockMvc.perform(get("/api/classes/catalog").header("Authorization", bearer(student)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + classId + ")].teacher.id").value(teacher.getId().intValue()));
+        mockMvc.perform(get("/api/classes/catalog").header("Authorization", bearer(teacher)))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/enrollment-requests").header("Authorization", bearer(parent))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        long requestId = readId(mockMvc.perform(post("/api/enrollment-requests").header("Authorization", bearer(student))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andReturn());
+        mockMvc.perform(post("/api/enrollment-requests").header("Authorization", bearer(student))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict());
+
+        // the teacher is notified, with the class attached so the app can link to it
+        mockMvc.perform(get("/api/notifications").param("userId", teacher.getId().toString())
+                        .header("Authorization", bearer(teacher)))
+                .andExpect(jsonPath("$[0].notificationType").value("ENROLLMENT_REQUEST"))
+                .andExpect(jsonPath("$[0].schoolClass.id").value(classId));
+        mockMvc.perform(get("/api/enrollment-requests").param("classId", String.valueOf(classId))
+                        .header("Authorization", bearer(teacher)))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].student.id").value(student.getId()));
+
+        mockMvc.perform(post("/api/enrollment-requests/" + requestId + "/accept").header("Authorization", bearer(otherTeacher)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/enrollment-requests/" + requestId + "/accept").header("Authorization", bearer(student)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/enrollment-requests/" + requestId + "/accept").header("Authorization", bearer(teacher)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+        mockMvc.perform(post("/api/enrollment-requests/" + requestId + "/reject").header("Authorization", bearer(teacher)))
+                .andExpect(status().isConflict());
+        org.junit.jupiter.api.Assertions.assertTrue(
+                studentClassRepository.existsByStudent_IdAndSchoolClass_Id(student.getId(), classId));
+        mockMvc.perform(post("/api/enrollment-requests").header("Authorization", bearer(student))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict());
+
+        long rejectedId = readId(mockMvc.perform(post("/api/enrollment-requests").header("Authorization", bearer(otherStudent))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated())
+                .andReturn());
+        mockMvc.perform(post("/api/enrollment-requests/" + rejectedId + "/reject").header("Authorization", bearer(teacher)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+        org.junit.jupiter.api.Assertions.assertFalse(
+                studentClassRepository.existsByStudent_IdAndSchoolClass_Id(otherStudent.getId(), classId));
+        mockMvc.perform(get("/api/enrollment-requests").header("Authorization", bearer(otherStudent)))
+                .andExpect(jsonPath("$[0].status").value("REJECTED"));
+    }
+
     private User saveUser(String localPart, Role role) {
         User user = new User();
         user.setFirstName("Test");

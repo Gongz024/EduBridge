@@ -14,6 +14,8 @@ import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FamilyRestroom
@@ -164,7 +166,7 @@ fun ClassDetailScreen(
                         onClick = { tab = t },
                         text = {
                             Text(
-                                t.label,
+                                if (t == ClassTab.Students && d.requests.isNotEmpty()) "${t.label} (${d.requests.size} new)" else t.label,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (t == tab) EduColors.PrimaryDark else EduColors.TextMuted,
                             )
@@ -176,6 +178,45 @@ fun ClassDetailScreen(
 
         when (tab) {
             ClassTab.Students -> {
+                if (d.requests.isNotEmpty()) {
+                    item {
+                        EduCard {
+                            Text("Enrollment requests (${d.requests.size})", style = MaterialTheme.typography.titleMedium)
+                            d.requests.forEach { request ->
+                                val name = request.student?.fullName ?: "Student"
+                                ListItemRow(
+                                    title = name,
+                                    subtitle = listOfNotNull(request.student?.email, request.requestedAt?.let { "Asked ${Dates.formatDate(it)}" })
+                                        .joinToString(" · "),
+                                    leading = { Avatar(request.student?.initials ?: "") },
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PrimaryButton(
+                                        "Accept",
+                                        {
+                                            actions.run("$name is now enrolled.", onSuccess = loader.reload) {
+                                                repo.answerEnrollment(request.id!!, accept = true)
+                                            }
+                                        },
+                                        Modifier.weight(1f),
+                                        loading = actions.busy,
+                                        icon = Icons.Outlined.Check,
+                                    )
+                                    SecondaryButton(
+                                        "Reject",
+                                        {
+                                            actions.run("Declined $name's request.", onSuccess = loader.reload) {
+                                                repo.answerEnrollment(request.id!!, accept = false)
+                                            }
+                                        },
+                                        Modifier.weight(1f).height(46.dp),
+                                        Icons.Outlined.Close,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 item { SecondaryButton("Enroll student", { creating = CreateKind.Enroll }, Modifier.fillMaxWidth(), Icons.Outlined.PersonAdd) }
                 if (d.enrollments.isEmpty()) {
                     item { EduCard { EmptyState(Icons.Outlined.Groups, "No students yet", "Enroll students to track attendance and grades.") } }

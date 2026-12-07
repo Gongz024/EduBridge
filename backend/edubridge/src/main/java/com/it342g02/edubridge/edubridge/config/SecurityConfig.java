@@ -56,6 +56,8 @@ public class SecurityConfig {
                         // Parents join family missions; teachers review them.
                         .requestMatchers(HttpMethod.POST, "/api/mission-participations").hasAnyRole("PARENT", "TEACHER")
                         .requestMatchers(HttpMethod.PUT, "/api/mission-participations/*").hasAnyRole("PARENT", "TEACHER")
+                        // Students ask to join a class; accepting and rejecting stay teacher-only.
+                        .requestMatchers(HttpMethod.POST, "/api/enrollment-requests").hasRole("STUDENT")
                         // Anyone may notify (a parent tells the teacher) and mark their notifications read.
                         .requestMatchers(HttpMethod.POST, "/api/notifications").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/notifications/*").authenticated()

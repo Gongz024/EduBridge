@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { attendanceApi, gradesApi, studentClassesApi } from "../api";
+import { Plus } from "lucide-react";
+import { enrollmentRequestsApi, studentClassesApi } from "../api";
+import JoinClassDialog from "../components/JoinClassDialog";
 import { useAuth } from "../context/useAuth";
 import { getFullName } from "../utils/user";
-import AcademicRecordHistory from "../components/AcademicRecordHistory";
 import "./ClassManagement.css";
 
 function StudentHome() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [academicRecords, setAcademicRecords] = useState({ attendance: [], grades: [] });
-  const [academicLoading, setAcademicLoading] = useState(true);
-  const [academicError, setAcademicError] = useState("");
+  const [requests, setRequests] = useState([]);
+  const [joinOpen, setJoinOpen] = useState(false);
+
+  const loadRequests = useCallback(async () => {
+    setRequests(await enrollmentRequestsApi.list());
+  }, []);
 
   const loadClasses = useCallback(async () => {
     setLoading(true);
@@ -27,22 +31,13 @@ function StudentHome() {
     }
   }, [user.id]);
 
-  const loadAcademicRecords = useCallback(async () => {
-    try {
-      const [attendance, grades] = await Promise.all([
-        attendanceApi.list(),
-        gradesApi.list(),
-      ]);
-      setAcademicRecords({ attendance, grades });
-    } catch (requestError) {
-      setAcademicError(requestError.message || "Unable to load your attendance and grades.");
-    } finally {
-      setAcademicLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
+    enrollmentRequestsApi.list()
+      .then((data) => {
+        if (!cancelled) setRequests(data);
+      })
+      .catch(() => {}); // the class list still works without request statuses
     studentClassesApi.list({ studentId: user.id })
       .then((data) => {
         if (!cancelled) setEnrollments(data);
@@ -59,38 +54,46 @@ function StudentHome() {
     };
   }, [user.id]);
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([attendanceApi.list(), gradesApi.list()])
-      .then(([attendance, grades]) => {
-        if (!cancelled) setAcademicRecords({ attendance, grades });
-      })
-      .catch((requestError) => {
-        if (!cancelled) {
-          setAcademicError(requestError.message || "Unable to load your attendance and grades.");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setAcademicLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const pending = requests.filter((request) => request.status === "PENDING");
 
   return (
-    <main className="management-page">
+    <section className="management-page">
       <header className="management-heading">
         <div>
-          <p className="eyebrow">STUDENT WORKSPACE</p>
+          <p className="eyebrow">LEARNING</p>
           <h1>Welcome, {getFullName(user) || "Student"}!</h1>
-          <p className="page-description">Open an enrolled class to read lessons, view homework, and submit your work.</p>
+          <p className="page-description">
+            Open an enrolled class to read lessons, view homework, and submit your work.
+            Attendance and grades have their own pages in the menu.
+          </p>
         </div>
-        <button className="management-button management-button-secondary" onClick={logout} type="button">
-          Log out
+        <button className="management-button join-class-button" onClick={() => setJoinOpen(true)} type="button">
+          <Plus aria-hidden="true" size={16} />
+          Join a class
         </button>
       </header>
+
+      <JoinClassDialog
+        enrolledClassIds={new Set(enrollments.map((enrollment) => enrollment.schoolClass?.id))}
+        onClose={() => setJoinOpen(false)}
+        onRequested={loadRequests}
+        open={joinOpen}
+        requests={requests}
+      />
+
+      {pending.length > 0 && (
+        <div className="management-card pending-requests">
+          <h2>Waiting for approval</h2>
+          <ul>
+            {pending.map((request) => (
+              <li key={request.id}>
+                <strong>{request.schoolClass?.className}</strong>
+                <span>{getFullName(request.schoolClass?.teacher) || "Teacher"}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {error && <p className="management-message management-error" role="alert">{error}</p>}
 
@@ -105,7 +108,7 @@ function StudentHome() {
       ) : enrollments.length === 0 ? (
         <div className="management-card management-empty">
           <h2>No classes yet</h2>
-          <p>When a teacher enrolls you, your class will appear here.</p>
+          <p>Use “Join a class” to ask a teacher to enroll you. Your classes will appear here.</p>
         </div>
       ) : (
         <div className="management-grid">
@@ -128,33 +131,7 @@ function StudentHome() {
           })}
         </div>
       )}
-
-      <section className="management-card student-academic-records">
-        {academicLoading ? (
-          <p role="status">Loading your academic records…</p>
-        ) : academicError ? (
-          <>
-            <p className="management-message management-error" role="alert">{academicError}</p>
-            <button
-              className="management-button management-button-secondary"
-              onClick={() => {
-                setAcademicLoading(true);
-                setAcademicError("");
-                loadAcademicRecords();
-              }}
-              type="button"
-            >
-              Try again
-            </button>
-          </>
-        ) : (
-          <AcademicRecordHistory
-            attendance={academicRecords.attendance}
-            grades={academicRecords.grades}
-          />
-        )}
-      </section>
-    </main>
+    </section>
   );
 }
 

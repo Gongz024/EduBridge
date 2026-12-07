@@ -1,0 +1,123 @@
+.join-class-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 64px));
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.join-class-dialog::backdrop {
+  background: rgba(15, 25, 22, 0.45);
+}
+
+.join-class-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.join-class-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.join-class-search {
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.join-class-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.join-class-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.join-class-list button:hover,
+.join-class-list button:focus-visible {
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+}
+
+.join-class-list button > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.join-class-list button > span:first-child > span {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.join-class-status {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.join-class-status.status-enrolled {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.join-class-status.status-pending {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+}
+
+.join-class-detail dl {
+  display: grid;
+  margin: 0 0 16px;
+}
+
+.join-class-detail dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.join-class-detail dt {
+  color: var(--color-text-muted);
+}
+
+.join-class-detail dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.join-class-note {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

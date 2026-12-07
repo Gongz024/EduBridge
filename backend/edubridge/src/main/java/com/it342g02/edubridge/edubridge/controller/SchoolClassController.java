@@ -33,6 +33,11 @@ public class SchoolClassController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createSchoolClass(actor, schoolClass));
     }
 
+    @GetMapping("/catalog")
+    public List<SchoolClass> getCatalog(@AuthenticationPrincipal User actor) {
+        return service.getCatalog(actor);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<SchoolClass> getSchoolClassById(@AuthenticationPrincipal User actor,
                                                           @PathVariable Long id) {

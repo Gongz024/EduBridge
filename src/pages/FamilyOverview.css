@@ -13,7 +13,7 @@
 
 .family-card h2 {
   margin: 0 0 12px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .family-muted {
@@ -58,12 +58,12 @@
 
 .family-list li span {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .family-announcement p {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .family-score {
@@ -75,7 +75,7 @@
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -86,12 +86,12 @@
 
 .family-list .pill-warn {
   color: var(--color-warning);
-  background: #f8efe0;
+  background: var(--color-warning-light);
 }
 
 .family-list .pill-bad {
   color: var(--color-danger);
-  background: #f7e6e4;
+  background: var(--color-danger-light);
 }
 
 .child-tabs {
@@ -109,7 +109,7 @@
 }
 
 .child-tab.active {
-  color: #fff;
+  color: var(--color-on-primary);
   background: var(--color-primary);
   border-color: var(--color-primary);
 }
@@ -126,7 +126,7 @@
   display: grid;
   flex: 1 1 220px;
   gap: 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 

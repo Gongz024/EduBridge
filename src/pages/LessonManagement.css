@@ -9,7 +9,7 @@
   padding: 9px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   resize: vertical;
@@ -43,7 +43,7 @@
   width: min(100%, 360px);
   gap: 7px;
   color: var(--color-text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -52,7 +52,7 @@
   padding: 8px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
@@ -72,14 +72,14 @@
 .material-card h2 {
   margin: 7px 0 0;
   color: var(--color-text);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .lesson-card > p,
 .material-card p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -95,7 +95,7 @@
 .lesson-date,
 .lesson-objective {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .lesson-card .lesson-date {
@@ -110,7 +110,7 @@
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .lesson-content summary {
@@ -130,7 +130,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--color-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -180,12 +180,12 @@ a.management-button.lesson-inline-link {
 .student-lessons-heading h2 {
   margin: 0;
   color: var(--color-text);
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 
 .student-lesson-count {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .student-lesson-card {
@@ -203,7 +203,7 @@ a.management-button.lesson-inline-link {
 .student-lesson-title h3 {
   margin: 7px 0 0;
   color: var(--color-text);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .student-lesson-status {
@@ -211,19 +211,19 @@ a.management-button.lesson-inline-link {
   border-radius: 999px;
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
 .student-lesson-status.is-complete {
-  background: #eff8f4;
+  background: var(--color-success-light);
   color: var(--color-primary-dark);
 }
 
 .student-lesson-card > p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -235,7 +235,7 @@ a.management-button.lesson-inline-link {
 .student-materials h4 {
   margin: 0 0 8px;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .student-materials ul {
@@ -252,7 +252,7 @@ a.management-button.lesson-inline-link {
   justify-content: space-between;
   gap: 12px;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .student-materials small {
@@ -268,7 +268,7 @@ a.management-button.lesson-inline-link {
 
 .student-materials a {
   color: var(--color-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -285,7 +285,7 @@ a.management-button.lesson-inline-link {
 .parent-empty-state {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .parent-child-list {
@@ -301,7 +301,7 @@ a.management-button.lesson-inline-link {
 .parent-child-card h2 {
   margin: 7px 0 4px;
   color: var(--color-text);
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 .parent-class-section {
@@ -314,7 +314,7 @@ a.management-button.lesson-inline-link {
 .parent-class-section h3 {
   margin: 0;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .parent-class-section .lesson-date {
@@ -330,12 +330,12 @@ a.management-button.lesson-inline-link {
 .parent-lesson-row h4 {
   margin: 0;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .parent-lesson-row p {
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .parent-material-list {
@@ -351,7 +351,7 @@ a.management-button.lesson-inline-link {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .parent-material-list small {
@@ -362,7 +362,7 @@ a.management-button.lesson-inline-link {
 
 .parent-material-list a {
   color: var(--color-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 

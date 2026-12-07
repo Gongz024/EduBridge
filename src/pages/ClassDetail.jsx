@@ -1,18 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { classesApi, parentStudentsApi, studentClassesApi, usersApi } from "../api";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Check, TrendingUp, X } from "lucide-react";
+import { classesApi, enrollmentRequestsApi, parentStudentsApi, studentClassesApi, usersApi } from "../api";
+import ClassAttendance from "../components/ClassAttendance";
+import ClassGrades from "../components/ClassGrades";
 import { getFullName } from "../utils/user";
 import "./ClassManagement.css";
+
+const TABS = [
+  { id: "students", label: "Students" },
+  { id: "attendance", label: "Attendance" },
+  { id: "grades", label: "Grades" },
+];
 
 function ClassDetail() {
   const { classId: routeClassId } = useParams();
   const classId = Number(routeClassId);
+  // the tab lives in the URL so a reload or a shared link opens the same tab
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = TABS.some((tab) => tab.id === searchParams.get("tab")) ? searchParams.get("tab") : "students";
   const [schoolClass, setSchoolClass] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [students, setStudents] = useState([]);
   const [parents, setParents] = useState([]);
   // links the server lets this teacher see: only for students in their own classes
   const [parentLinks, setParentLinks] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [studentId, setStudentId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,10 +43,12 @@ function ClassDetail() {
       usersApi.list({ role: "STUDENT" }),
       usersApi.list({ role: "PARENT" }),
       parentStudentsApi.list(),
+      enrollmentRequestsApi.list({ classId }),
     ]);
   }, [classId]);
 
-  const applyClass = useCallback(([classData, roster, studentAccounts, parentAccounts, links]) => {
+  const applyClass = useCallback(([classData, roster, studentAccounts, parentAccounts, links, pendingRequests]) => {
+    setRequests(pendingRequests);
     setSchoolClass(classData);
     setEnrollments(roster);
     setStudents(studentAccounts);
@@ -112,6 +127,19 @@ function ClassDetail() {
     }
   }
 
+  async function answerRequest(request, accept) {
+    const name = getFullName(request.student) || "the student";
+    setError("");
+    setSuccess("");
+    try {
+      await (accept ? enrollmentRequestsApi.accept(request.id) : enrollmentRequestsApi.reject(request.id));
+      setSuccess(accept ? `${name} is now enrolled.` : `Declined ${name}'s request.`);
+      await loadClass();
+    } catch (requestError) {
+      setError(requestError.message || "Unable to answer this request.");
+    }
+  }
+
   async function linkParent(student, parentId) {
     if (!parentId) return;
     setError("");
@@ -164,7 +192,7 @@ function ClassDetail() {
       <Link className="management-back-link" to="/classes">← Back to classes</Link>
       <header className="management-heading">
         <div>
-          <p className="eyebrow">CLASS ROSTER</p>
+          <p className="eyebrow">CLASS</p>
           <h1>{schoolClass?.className}</h1>
           <p className="page-description">
             {[schoolClass?.gradeLevel, schoolClass?.schoolYear].filter(Boolean).join(" · ")}
@@ -172,8 +200,77 @@ function ClassDetail() {
         </div>
       </header>
 
+      <div aria-label="Class sections" className="class-tabs" role="tablist">
+        {TABS.map((tab) => (
+          <button
+            aria-controls={`class-panel-${tab.id}`}
+            aria-selected={activeTab === tab.id}
+            className={activeTab === tab.id ? "class-tab active" : "class-tab"}
+            id={`class-tab-${tab.id}`}
+            key={tab.id}
+            onClick={() => setSearchParams(tab.id === "students" ? {} : { tab: tab.id }, { replace: true })}
+            role="tab"
+            type="button"
+          >
+            {tab.label}
+            {tab.id === "students" && requests.length > 0 && (
+              <span aria-label={`${requests.length} enrollment request${requests.length === 1 ? "" : "s"}`} className="class-tab-count">
+                {requests.length}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div aria-labelledby={`class-tab-${activeTab}`} className="class-tab-panel" id={`class-panel-${activeTab}`} role="tabpanel">
+        {activeTab === "attendance" && <ClassAttendance classId={classId} />}
+        {activeTab === "grades" && <ClassGrades classId={classId} />}
+        {activeTab === "students" && renderStudents()}
+      </div>
+    </section>
+  );
+
+  function renderStudents() {
+    return (
+      <>
       {error && <p className="management-message management-error" role="alert">{error}</p>}
       {success && <p className="management-message management-success" role="status">{success}</p>}
+
+      {requests.length > 0 && (
+        <div className="management-card">
+          <h2>Enrollment requests ({requests.length})</h2>
+          <div className="management-table-wrap">
+            <table className="management-table">
+              <thead>
+                <tr><th>Student</th><th>Email</th><th>Requested</th><th><span className="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody>
+                {requests.map((request) => (
+                  <tr key={request.id}>
+                    <td>{getFullName(request.student) || "Student"}</td>
+                    <td>{request.student?.email || "—"}</td>
+                    <td>{request.requestedAt ? new Date(request.requestedAt).toLocaleDateString(undefined, { dateStyle: "medium" }) : "—"}</td>
+                    <td className="enrollment-request-actions">
+                      <button className="management-button" onClick={() => answerRequest(request, true)} type="button">
+                        <Check aria-hidden="true" size={14} />
+                        Accept
+                      </button>
+                      <button
+                        className="management-button management-button-secondary"
+                        onClick={() => answerRequest(request, false)}
+                        type="button"
+                      >
+                        <X aria-hidden="true" size={14} />
+                        Reject
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       <form className="management-card management-form" onSubmit={enrollStudent}>
         <h2>Enroll a student</h2>
@@ -224,7 +321,15 @@ function ClassDetail() {
                         studentName={getFullName(enrollment.student) || "student"}
                       />
                     </td>
-                    <td>
+                    <td className="class-roster-actions">
+                      <Link
+                        aria-label={`Progress for ${getFullName(enrollment.student) || "student"}`}
+                        className="management-button management-button-secondary class-progress-link"
+                        to={`/classes/${classId}/students/${enrollment.student?.id}`}
+                      >
+                        <TrendingUp aria-hidden="true" size={14} />
+                        Progress
+                      </Link>
                       <button
                         className="management-text-button"
                         onClick={() => removeStudent(enrollment)}
@@ -240,8 +345,9 @@ function ClassDetail() {
           </div>
         )}
       </div>
-    </section>
-  );
+      </>
+    );
+  }
 }
 
 function ParentLinks({ links, parents, studentName, onLink, onUnlink }) {

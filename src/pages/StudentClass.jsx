@@ -162,7 +162,7 @@ function StudentClass() {
   }
 
   return (
-    <main className="management-page">
+    <section className="management-page">
       <Link className="management-back-link" to="/student">← Back to my classes</Link>
       {error && <p className="management-message management-error" role="alert">{error}</p>}
       {success && <p className="management-message management-success" role="status">{success}</p>}
@@ -178,7 +178,7 @@ function StudentClass() {
         <>
           <header className="management-heading">
             <div>
-              <p className="eyebrow">STUDENT CLASS</p>
+              <p className="eyebrow">LEARNING</p>
               <h1>{schoolClass?.className}</h1>
               <p className="page-description">
                 {[schoolClass?.gradeLevel, schoolClass?.schoolYear].filter(Boolean).join(" · ")}
@@ -332,7 +332,7 @@ function StudentClass() {
           </section>
         </>
       )}
-    </main>
+    </section>
   );
 }
 

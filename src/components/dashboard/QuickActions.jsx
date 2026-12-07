@@ -9,7 +9,8 @@ const actions = [
   {
     label: "Take Attendance",
     icon: CalendarCheck,
-    path: "/attendance",
+    // attendance is taken from a class page
+    path: "/classes",
   },
   {
     label: "Create Lesson",

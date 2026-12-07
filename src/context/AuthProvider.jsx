@@ -88,7 +88,8 @@ export function AuthProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout }),
+    // updateUser: replace the signed-in user's details after they edit their profile
+    () => ({ user, loading, login, signup, logout, updateUser: setUser }),
     [user, loading, login, signup, logout],
   );
 

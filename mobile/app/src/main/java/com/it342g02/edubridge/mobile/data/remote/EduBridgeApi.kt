@@ -14,6 +14,7 @@ import com.it342g02.edubridge.mobile.data.model.LessonProgress
 import com.it342g02.edubridge.mobile.data.model.LoginRequest
 import com.it342g02.edubridge.mobile.data.model.MissionParticipation
 import com.it342g02.edubridge.mobile.data.model.Notification
+import com.it342g02.edubridge.mobile.data.model.EnrollmentRequest
 import com.it342g02.edubridge.mobile.data.model.ParentStudent
 import com.it342g02.edubridge.mobile.data.model.PointTransaction
 import com.it342g02.edubridge.mobile.data.model.Role
@@ -62,6 +63,10 @@ interface EduBridgeApi {
     @GET("classes")
     suspend fun classes(@Query("teacherId") teacherId: Long? = null): List<SchoolClass>
 
+    /** Every class, for a student choosing one to join. */
+    @GET("classes/catalog")
+    suspend fun classCatalog(): List<SchoolClass>
+
     @GET("classes/{id}")
     suspend fun schoolClass(@Path("id") id: Long): SchoolClass
 
@@ -73,6 +78,19 @@ interface EduBridgeApi {
 
     @DELETE("classes/{id}")
     suspend fun deleteClass(@Path("id") id: Long): Response<Unit>
+
+    // ---- Enrollment requests (teacher: pending for a class; student: their own) ----
+    @GET("enrollment-requests")
+    suspend fun enrollmentRequests(@Query("classId") classId: Long? = null): List<EnrollmentRequest>
+
+    @POST("enrollment-requests")
+    suspend fun requestEnrollment(@Body body: EnrollmentRequest): EnrollmentRequest
+
+    @POST("enrollment-requests/{id}/accept")
+    suspend fun acceptEnrollment(@Path("id") id: Long): EnrollmentRequest
+
+    @POST("enrollment-requests/{id}/reject")
+    suspend fun rejectEnrollment(@Path("id") id: Long): EnrollmentRequest
 
     // ---- Enrollments ----
     @GET("student-classes")

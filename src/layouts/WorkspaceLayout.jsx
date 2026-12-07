@@ -5,8 +5,9 @@ import Topbar from "../components/layout/Topbar";
 import { useAuth } from "../context/useAuth";
 import { getRoleHomePath } from "../utils/user";
 
-// roles: who may open the pages inside; anyone else goes to their own home.
-function TeacherLayout() {
+// The shared shell (sidebar + top bar). role: who may open the pages inside (any signed-in user when omitted);
+// anyone else goes to their own home.
+function WorkspaceLayout({ role }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -16,7 +17,7 @@ function TeacherLayout() {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (user.role !== "TEACHER") {
+  if (role && user.role !== role) {
     return <Navigate to={getRoleHomePath(user)} replace />;
   }
 
@@ -35,4 +36,4 @@ function TeacherLayout() {
   );
 }
 
-export default TeacherLayout;
+export default WorkspaceLayout;

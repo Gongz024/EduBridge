@@ -14,7 +14,7 @@
 .management-heading h1 {
   margin: 0;
   color: var(--color-text);
-  font-size: 27px;
+  font-size: 1.6875rem;
   letter-spacing: -0.03em;
 }
 
@@ -31,8 +31,8 @@
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
   background: var(--color-primary);
-  color: #fff;
-  font-size: 13px;
+  color: var(--color-on-primary);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -47,12 +47,12 @@
 
 .management-button-secondary {
   border-color: var(--color-border);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
 }
 
 .management-button-secondary:hover {
-  background: #f7f8f5;
+  background: var(--color-surface-muted);
 }
 
 .management-card {
@@ -85,7 +85,7 @@
 
 .management-card-kicker {
   color: var(--color-primary);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -94,20 +94,20 @@
 .management-form h2,
 .management-empty h2 {
   margin: 8px 0 0;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .management-class-card p,
 .management-empty p {
   margin: 8px 0 18px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .management-link-label {
   margin-top: auto;
   color: var(--color-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -125,7 +125,7 @@
   display: grid;
   gap: 7px;
   color: var(--color-text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -141,7 +141,7 @@
   padding: 8px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
@@ -161,18 +161,18 @@
 .management-message {
   padding: 11px 14px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .management-error {
-  border: 1px solid #efc8c4;
-  background: #fff4f2;
+  border: 1px solid var(--color-danger-light);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
 .management-success {
-  border: 1px solid #c9e2d9;
-  background: #eff8f4;
+  border: 1px solid var(--color-primary-light);
+  background: var(--color-success-light);
   color: var(--color-primary-dark);
 }
 
@@ -190,13 +190,13 @@
 .management-table td {
   padding: 13px 10px;
   border-bottom: 1px solid var(--color-border);
-  font-size: 13px;
+  font-size: 0.8125rem;
   vertical-align: middle;
 }
 
 .management-table th {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -214,9 +214,9 @@
   padding: 7px 10px;
   border: 1px solid var(--color-border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-danger);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -231,7 +231,7 @@
   border-radius: 6px;
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -239,7 +239,7 @@
   display: inline-block;
   margin-bottom: 18px;
   color: var(--color-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -312,15 +312,15 @@
 
 .announcement-heading h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .announcement-badge {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #f6ead6;
+  background: var(--color-warning-light);
   color: var(--color-warning);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -350,7 +350,7 @@
   border-radius: 999px;
   background: var(--color-primary-light);
   color: var(--color-primary-dark);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .parent-links select {
@@ -372,4 +372,144 @@
 
 .mission-review .announcement-item .management-button {
   justify-self: start;
+}
+
+.class-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.class-tab {
+  margin-bottom: -1px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.class-tab:hover {
+  color: var(--color-text);
+}
+
+.class-tab.active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.class-tab-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.class-roster-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.class-progress-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-size: 0.6875rem;
+}
+
+.progress-summary h2 {
+  margin: 6px 0 0;
+  font-size: 1.5rem;
+}
+
+.progress-work details p {
+  max-width: 420px;
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.attendance-calendar-summary.progress-attendance-summary {
+  margin-bottom: 12px;
+}
+
+.progress-attendance-records summary {
+  margin-bottom: 8px;
+  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* student progress page and class tabs: even spacing between stacked cards */
+.student-progress-page {
+  display: grid;
+  gap: 18px;
+}
+
+.student-progress-page > .management-heading,
+.student-progress-page > .management-back-link,
+.class-tab-panel .management-form,
+.class-tab-panel .management-message {
+  margin: 0;
+}
+
+.student-progress-page > .management-back-link {
+  justify-self: start;
+}
+
+.join-class-button,
+.enrollment-request-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pending-requests {
+  margin-bottom: 18px;
+}
+
+.pending-requests h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.pending-requests ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-requests li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.pending-requests li span {
+  color: var(--color-text-muted);
+}
+
+.enrollment-request-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.class-tab-count {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+  font-size: 0.6875rem;
 }

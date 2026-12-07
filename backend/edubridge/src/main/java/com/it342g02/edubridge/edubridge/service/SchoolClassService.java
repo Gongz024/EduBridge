@@ -46,6 +46,14 @@ public class SchoolClassService {
         return repository.findByTeacher_Id(actor.getId());
     }
 
+    /** Every class, for a student choosing one to ask to join. */
+    public List<SchoolClass> getCatalog(User actor) {
+        if (actor == null || actor.getRole() != Role.STUDENT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only students can browse classes to join.");
+        }
+        return repository.findAll();
+    }
+
     // Update
     public SchoolClass updateSchoolClass(User actor, Long id, SchoolClass schoolClass) {
         requireTeacher(actor);

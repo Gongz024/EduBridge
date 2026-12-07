@@ -2,6 +2,7 @@ package com.it342g02.edubridge.mobile.data.repository
 
 import com.it342g02.edubridge.mobile.data.model.Announcement
 import com.it342g02.edubridge.mobile.data.model.Attendance
+import com.it342g02.edubridge.mobile.data.model.EnrollmentRequest
 import com.it342g02.edubridge.mobile.data.model.AttendanceStatus
 import com.it342g02.edubridge.mobile.data.model.DeliveryMethod
 import com.it342g02.edubridge.mobile.data.model.FamilyLearningMission
@@ -47,7 +48,21 @@ data class ClassDetail(
     val announcements: List<Announcement>,
     /** Parent links the server shows this teacher: only for students in their own classes. */
     val parentLinks: List<ParentStudent>,
+    /** Students waiting for the teacher to accept or reject them, oldest first. */
+    val requests: List<EnrollmentRequest> = emptyList(),
 )
+
+/** What the student's Join a class screen needs: every class plus their own requests, newest first. */
+data class JoinCatalog(
+    val classes: List<SchoolClass>,
+    val requests: List<EnrollmentRequest>,
+    val enrolledClassIds: Set<Long>,
+) {
+    /** ENROLLED, or the latest request's status (PENDING / ACCEPTED / REJECTED), or null. */
+    fun statusOf(schoolClass: SchoolClass): String? =
+        if (schoolClass.id in enrolledClassIds) "ENROLLED"
+        else requests.firstOrNull { it.schoolClass?.id == schoolClass.id }?.status
+}
 
 /** Everything about one enrollment (a student in one class). */
 data class EnrollmentRecord(
@@ -194,6 +209,7 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
         val missions = async { api.familyMissions(classId) }
         val announcements = async { api.announcements(classId) }
         val parentLinks = async { api.parentStudents() }
+        val requests = async { api.enrollmentRequests(classId) }
         ClassDetail(
             schoolClass = schoolClass.await(),
             enrollments = enrollments.await().sortedBy { it.student?.lastName ?: "" },
@@ -202,8 +218,26 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
             missions = missions.await().sortedByDescending { it.createdAt ?: "" },
             announcements = announcements.await().sortedByDescending { it.createdAt ?: "" },
             parentLinks = parentLinks.await(),
+            requests = requests.await(),
         )
     }
+
+    suspend fun joinCatalog(studentId: Long): JoinCatalog = coroutineScope {
+        val classes = async { api.classCatalog() }
+        val requests = async { api.enrollmentRequests() }
+        val enrollments = async { api.studentClasses(studentId = studentId) }
+        JoinCatalog(
+            classes = classes.await().sortedBy { it.className ?: "" },
+            requests = requests.await(),
+            enrolledClassIds = enrollments.await().mapNotNull { it.schoolClass?.id }.toSet(),
+        )
+    }
+
+    suspend fun requestEnrollment(classId: Long) =
+        api.requestEnrollment(EnrollmentRequest(schoolClass = SchoolClass(id = classId)))
+
+    suspend fun answerEnrollment(requestId: Long, accept: Boolean) =
+        if (accept) api.acceptEnrollment(requestId) else api.rejectEnrollment(requestId)
 
     suspend fun allStudents(): List<User> = api.users(Role.STUDENT).sortedBy { it.lastName ?: "" }
 

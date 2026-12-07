@@ -27,6 +27,12 @@ public class Notification {
     @JoinColumn(name = "mission_id")
     private FamilyLearningMission mission;
 
+    // the class a notification is about (an enrollment request), so the app can link to it
+    @ManyToOne
+    @JoinColumn(name = "class_id")
+    @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.SET_NULL)
+    private SchoolClass schoolClass;
+
     @Column(name = "notification_type", nullable = false)
     private String notificationType;
 
@@ -84,6 +90,14 @@ public class Notification {
 
     public void setMission(FamilyLearningMission mission) {
         this.mission = mission;
+    }
+
+    public SchoolClass getSchoolClass() {
+        return schoolClass;
+    }
+
+    public void setSchoolClass(SchoolClass schoolClass) {
+        this.schoolClass = schoolClass;
     }
 
     public String getNotificationType() {
