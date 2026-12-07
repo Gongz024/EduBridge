@@ -1,5 +1,6 @@
 package com.it342g02.edubridge.mobile.ui.shared
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,10 +42,11 @@ fun gradeTone(percent: Double?): ChipTone = when {
 private fun Double.clean(): String = if (this % 1.0 == 0.0) toInt().toString() else "%.1f".format(this)
 
 @Composable
-fun GradeItem(grade: Grade, showClass: Boolean = false) {
+fun GradeItem(grade: Grade, showClass: Boolean = false, onClick: (() -> Unit)? = null) {
     Row(
         Modifier
             .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

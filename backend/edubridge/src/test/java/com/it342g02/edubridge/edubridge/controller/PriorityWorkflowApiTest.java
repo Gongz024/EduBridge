@@ -317,6 +317,130 @@ class PriorityWorkflowApiTest {
                 .andExpect(jsonPath("$.role").value("STUDENT"));
     }
 
+    @Test
+    void announcementsAndParentLinksAreScopedToTheTeachersOwnClass() throws Exception {
+        SchoolClass ownClass = schoolClassRepository.save(classRequest(teacher, "Own class"));
+        SchoolClass otherClass = schoolClassRepository.save(classRequest(otherTeacher, "Other class"));
+        StudentClass enrollment = new StudentClass();
+        enrollment.setStudent(student);
+        enrollment.setSchoolClass(ownClass);
+        studentClassRepository.save(enrollment);
+
+        // an announcement needs a class, and only that class's teacher may post to it
+        mockMvc.perform(post("/api/announcements").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"No class\",\"message\":\"Hi\"}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/announcements").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schoolClass\":{\"id\":" + otherClass.getId() + "},\"title\":\"Hi\",\"message\":\"Hi\"}"))
+                .andExpect(status().isNotFound());
+        MvcResult created = mockMvc.perform(post("/api/announcements").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"schoolClass\":{\"id\":" + ownClass.getId() + "},\"title\":\" Trip \",\"message\":\"Bring lunch\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Trip"))
+                .andReturn();
+        long announcementId = readId(created);
+
+        mockMvc.perform(put("/api/announcements/" + announcementId).header("Authorization", bearer(otherTeacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Hijack\",\"message\":\"x\"}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/announcements/" + announcementId).header("Authorization", bearer(otherTeacher)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/announcements/" + announcementId).header("Authorization", bearer(teacher)))
+                .andExpect(status().isNoContent());
+
+        // teachers can list parent accounts to link; other roles and other account types stay hidden
+        mockMvc.perform(get("/api/users").param("role", "PARENT").header("Authorization", bearer(teacher)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/users").param("role", "PARENT").header("Authorization", bearer(parent)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/users").param("role", "TEACHER").header("Authorization", bearer(teacher)))
+                .andExpect(status().isForbidden());
+
+        // parents can be linked only to students enrolled in the teacher's own classes
+        mockMvc.perform(post("/api/parent-students").header("Authorization", bearer(otherTeacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"parent\":{\"id\":" + parent.getId() + "},\"student\":{\"id\":" + student.getId() + "}}"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/parent-students").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"parent\":{\"id\":" + parent.getId() + "},\"student\":{\"id\":" + student.getId() + "}}"))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void familyMissionsCompletionsAndPointsAreScopedToTheMissionsClass() throws Exception {
+        SchoolClass ownClass = schoolClassRepository.save(classRequest(teacher, "Mission class"));
+        StudentClass enrollment = new StudentClass();
+        enrollment.setStudent(student);
+        enrollment.setSchoolClass(ownClass);
+        studentClassRepository.save(enrollment);
+
+        long linkId = readId(mockMvc.perform(post("/api/parent-students").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"parent\":{\"id\":" + parent.getId() + "},\"student\":{\"id\":" + student.getId() + "}}"))
+                .andExpect(status().isCreated())
+                .andReturn());
+
+        String missionBody = "{\"schoolClass\":{\"id\":" + ownClass.getId() + "},\"title\":\"Measure\",\"points\":10,"
+                + "\"dueDate\":\"2099-01-01T23:59:00\"}";
+        // only the class's own teacher can create or delete its missions
+        mockMvc.perform(post("/api/family-missions").header("Authorization", bearer(otherTeacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(missionBody))
+                .andExpect(status().isNotFound());
+        long missionId = readId(mockMvc.perform(post("/api/family-missions").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(missionBody))
+                .andExpect(status().isCreated())
+                .andReturn());
+        mockMvc.perform(delete("/api/family-missions/" + missionId).header("Authorization", bearer(otherTeacher)))
+                .andExpect(status().isNotFound());
+
+        // only a parent records a completion, for their own linked child
+        String completion = "{\"mission\":{\"id\":" + missionId + "},\"parentStudent\":{\"id\":" + linkId
+                + "},\"completionStatus\":\"COMPLETED\",\"teacherFeedback\":\"self-approved\"}";
+        mockMvc.perform(post("/api/mission-participations").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(completion))
+                .andExpect(status().isForbidden());
+        User otherParent = saveUser("other-parent-" + UUID.randomUUID(), Role.PARENT);
+        mockMvc.perform(post("/api/mission-participations").header("Authorization", bearer(otherParent))
+                        .contentType(MediaType.APPLICATION_JSON).content(completion))
+                .andExpect(status().isNotFound());
+        long participationId = readId(mockMvc.perform(post("/api/mission-participations")
+                        .header("Authorization", bearer(parent))
+                        .contentType(MediaType.APPLICATION_JSON).content(completion))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.teacherFeedback").doesNotExist())
+                .andReturn());
+
+        // only the mission's teacher reviews it
+        String review = "{\"teacherFeedback\":\"Great work\"}";
+        mockMvc.perform(put("/api/mission-participations/" + participationId).header("Authorization", bearer(otherTeacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(review))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/mission-participations/" + participationId).header("Authorization", bearer(parent))
+                        .contentType(MediaType.APPLICATION_JSON).content(review))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/mission-participations/" + participationId).header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(review))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.teacherFeedback").value("Great work"));
+
+        // points: the mission's teacher, to a student enrolled in that class
+        String award = "{\"mission\":{\"id\":" + missionId + "},\"user\":{\"id\":%d},\"points\":10}";
+        mockMvc.perform(post("/api/point-transactions").header("Authorization", bearer(otherTeacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(award.formatted(student.getId())))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/point-transactions").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(award.formatted(otherStudent.getId())))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/point-transactions").header("Authorization", bearer(teacher))
+                        .contentType(MediaType.APPLICATION_JSON).content(award.formatted(student.getId())))
+                .andExpect(status().isCreated());
+    }
+
     private User saveUser(String localPart, Role role) {
         User user = new User();
         user.setFirstName("Test");

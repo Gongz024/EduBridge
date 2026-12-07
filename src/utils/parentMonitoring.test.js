@@ -43,7 +43,12 @@ function createMonitoringApis() {
     list: vi.fn(async ({ classId }) => [{ id: classId * 10, title: `Homework ${classId}` }]),
   };
 
+  const announcementsApi = {
+    list: vi.fn(async ({ classId }) => [{ id: classId, title: `News ${classId}` }]),
+  };
+
   return {
+    announcementsApi,
     studentClassesApi,
     homeworkSubmissionsApi,
     attendanceApi,
@@ -75,6 +80,7 @@ describe("parent monitoring data", () => {
     expect(secondChild.grades[0].id).toBe(20);
     expect(secondChild.classes[0].lessons[0].progress.status).toBe("IN_PROGRESS");
     expect(secondChild.classes[0].homework[0].submission.status).toBe("GRADED");
+    expect(secondChild.classes[0].announcements[0].title).toBe("News 200");
     expect(apis.studentClassesApi.list).toHaveBeenNthCalledWith(2, { studentId: 2 });
     expect(apis.homeworkSubmissionsApi.list).toHaveBeenNthCalledWith(2, { studentId: 2 });
     expect(apis.lessonProgressApi.list).toHaveBeenNthCalledWith(

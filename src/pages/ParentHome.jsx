@@ -4,6 +4,7 @@ import { useAuth } from "../context/useAuth";
 import { getFullName } from "../utils/user";
 import { getSafeResourceUrl } from "../utils/resourceUrl";
 import AcademicRecordHistory from "../components/AcademicRecordHistory";
+import AnnouncementList from "../components/AnnouncementList";
 import { loadParentMonitoringData, summarizeParentMonitoring } from "../utils/parentMonitoring";
 import "./ClassManagement.css";
 import "./LessonManagement.css";
@@ -240,12 +241,14 @@ function ParentHome() {
                 {currentData.classes.length === 0 ? (
                   <p className="parent-empty-state">This child is not enrolled in a class yet.</p>
                 ) : (
-                  currentData.classes.map(({ schoolClass, lessons, homework }) => (
+                  currentData.classes.map(({ schoolClass, lessons, homework, announcements }) => (
                     <div className="parent-class-section" key={schoolClass?.id}>
                       <h3>{schoolClass?.className || "Class"}</h3>
                       <p className="lesson-date">
                         {[schoolClass?.gradeLevel, schoolClass?.schoolYear].filter(Boolean).join(" · ")}
                       </p>
+                      <h4>Announcements</h4>
+                      <AnnouncementList announcements={announcements} />
                       {lessons.length === 0 ? (
                         <p className="parent-empty-state">No published lessons yet.</p>
                       ) : (

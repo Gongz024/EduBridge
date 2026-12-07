@@ -89,3 +89,8 @@ fun Throwable.toUserMessage(): String = when (this) {
     is IOException -> "Unable to reach the server. Please try again."
     else -> message ?: "Something went wrong."
 }
+
+/** For Response<Unit> calls (deletes): Retrofit does not throw on 4xx/5xx there, so throw like the other calls. */
+fun retrofit2.Response<*>.requireSuccess() {
+    if (!isSuccessful) throw HttpException(this)
+}

@@ -42,8 +42,9 @@ public class UserController {
     @GetMapping
     public List<User> getAllUsers(@AuthenticationPrincipal User actor,
                                   @RequestParam(name = "role", required = false) Role role) {
-        if (actor == null || actor.getRole() != Role.TEACHER || role != Role.STUDENT) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can list student accounts.");
+        // teachers pick students to enroll and parents to link to them
+        if (actor == null || actor.getRole() != Role.TEACHER || (role != Role.STUDENT && role != Role.PARENT)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can list student and parent accounts.");
         }
         return service.getAllUsers(role);
     }

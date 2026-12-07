@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.it342g02.edubridge.edubridge.entity.Announcement;
+import com.it342g02.edubridge.edubridge.entity.User;
 import com.it342g02.edubridge.edubridge.service.AnnouncementService;
 
 @RestController
@@ -26,8 +28,9 @@ public class AnnouncementController {
     }
 
     @PostMapping
-    public ResponseEntity<Announcement> createAnnouncement(@RequestBody Announcement announcement) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.createAnnouncement(announcement));
+    public ResponseEntity<Announcement> createAnnouncement(@AuthenticationPrincipal User actor,
+                                                           @RequestBody Announcement announcement) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createAnnouncement(actor, announcement));
     }
 
     @GetMapping("/{id}")
@@ -42,13 +45,14 @@ public class AnnouncementController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Announcement> updateAnnouncement(@PathVariable Long id, @RequestBody Announcement announcement) {
-        Announcement updated = service.updateAnnouncement(id, announcement);
+    public ResponseEntity<Announcement> updateAnnouncement(@AuthenticationPrincipal User actor, @PathVariable Long id,
+                                                           @RequestBody Announcement announcement) {
+        Announcement updated = service.updateAnnouncement(actor, id, announcement);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAnnouncement(@PathVariable Long id) {
-        return service.deleteAnnouncement(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deleteAnnouncement(@AuthenticationPrincipal User actor, @PathVariable Long id) {
+        return service.deleteAnnouncement(actor, id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { classesApi, studentClassesApi, usersApi } from "../api";
+import { classesApi, parentStudentsApi, studentClassesApi, usersApi } from "../api";
+import { getFullName } from "../utils/user";
 import "./ClassManagement.css";
 
 function ClassDetail() {
@@ -9,6 +10,9 @@ function ClassDetail() {
   const [schoolClass, setSchoolClass] = useState(null);
   const [enrollments, setEnrollments] = useState([]);
   const [students, setStudents] = useState([]);
+  const [parents, setParents] = useState([]);
+  // links the server lets this teacher see: only for students in their own classes
+  const [parentLinks, setParentLinks] = useState([]);
   const [studentId, setStudentId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -24,32 +28,36 @@ function ClassDetail() {
       classesApi.get(classId),
       studentClassesApi.list({ classId }),
       usersApi.list({ role: "STUDENT" }),
+      usersApi.list({ role: "PARENT" }),
+      parentStudentsApi.list(),
     ]);
   }, [classId]);
+
+  const applyClass = useCallback(([classData, roster, studentAccounts, parentAccounts, links]) => {
+    setSchoolClass(classData);
+    setEnrollments(roster);
+    setStudents(studentAccounts);
+    setParents(parentAccounts);
+    setParentLinks(links);
+  }, []);
 
   const loadClass = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [classData, roster, studentAccounts] = await fetchClass();
-      setSchoolClass(classData);
-      setEnrollments(roster);
-      setStudents(studentAccounts);
+      applyClass(await fetchClass());
     } catch (requestError) {
       setError(requestError.message || "Unable to load this class.");
     } finally {
       setLoading(false);
     }
-  }, [fetchClass]);
+  }, [applyClass, fetchClass]);
 
   useEffect(() => {
     let cancelled = false;
     fetchClass()
-      .then(([classData, roster, studentAccounts]) => {
-        if (cancelled) return;
-        setSchoolClass(classData);
-        setEnrollments(roster);
-        setStudents(studentAccounts);
+      .then((data) => {
+        if (!cancelled) applyClass(data);
       })
       .catch((requestError) => {
         if (!cancelled) setError(requestError.message || "Unable to load this class.");
@@ -61,7 +69,7 @@ function ClassDetail() {
     return () => {
       cancelled = true;
     };
-  }, [fetchClass]);
+  }, [applyClass, fetchClass]);
 
   async function enrollStudent(event) {
     event.preventDefault();
@@ -101,6 +109,32 @@ function ClassDetail() {
       await loadClass();
     } catch (requestError) {
       setError(requestError.message || "Unable to remove this student.");
+    }
+  }
+
+  async function linkParent(student, parentId) {
+    if (!parentId) return;
+    setError("");
+    setSuccess("");
+    try {
+      await parentStudentsApi.create({ parent: { id: Number(parentId) }, student: { id: student.id } });
+      setSuccess(`Parent linked to ${getFullName(student) || "the student"}.`);
+      await loadClass();
+    } catch (requestError) {
+      setError(requestError.message || "Unable to link this parent.");
+    }
+  }
+
+  async function unlinkParent(link) {
+    if (!window.confirm(`Unlink ${getFullName(link.parent) || "this parent"} from ${getFullName(link.student) || "this student"}?`)) return;
+    setError("");
+    setSuccess("");
+    try {
+      await parentStudentsApi.remove(link.id);
+      setSuccess("Parent unlinked.");
+      await loadClass();
+    } catch (requestError) {
+      setError(requestError.message || "Unable to unlink this parent.");
     }
   }
 
@@ -173,7 +207,7 @@ function ClassDetail() {
           <div className="management-table-wrap">
             <table className="management-table">
               <thead>
-                <tr><th>Student</th><th>Email</th><th>Enrolled</th><th><span className="sr-only">Actions</span></th></tr>
+                <tr><th>Student</th><th>Email</th><th>Enrolled</th><th>Parents</th><th><span className="sr-only">Actions</span></th></tr>
               </thead>
               <tbody>
                 {enrollments.map((enrollment) => (
@@ -181,6 +215,15 @@ function ClassDetail() {
                     <td>{[enrollment.student?.firstName, enrollment.student?.lastName].filter(Boolean).join(" ") || "Student"}</td>
                     <td>{enrollment.student?.email || "—"}</td>
                     <td>{enrollment.enrollmentDate || "—"}</td>
+                    <td>
+                      <ParentLinks
+                        links={parentLinks.filter((link) => link.student?.id === enrollment.student?.id)}
+                        onLink={(parentId) => linkParent(enrollment.student, parentId)}
+                        onUnlink={unlinkParent}
+                        parents={parents}
+                        studentName={getFullName(enrollment.student) || "student"}
+                      />
+                    </td>
                     <td>
                       <button
                         className="management-text-button"
@@ -198,6 +241,44 @@ function ClassDetail() {
         )}
       </div>
     </section>
+  );
+}
+
+function ParentLinks({ links, parents, studentName, onLink, onUnlink }) {
+  const linkedIds = new Set(links.map((link) => link.parent?.id));
+  const available = parents.filter((parent) => !linkedIds.has(parent.id));
+
+  return (
+    <div className="parent-links">
+      {links.map((link) => (
+        <span className="parent-chip" key={link.id}>
+          {getFullName(link.parent) || link.parent?.email}
+          <button
+            aria-label={`Unlink ${getFullName(link.parent)} from ${studentName}`}
+            className="management-text-button"
+            onClick={() => onUnlink(link)}
+            type="button"
+          >
+            ×
+          </button>
+        </span>
+      ))}
+      {available.length > 0 && (
+        <select
+          aria-label={`Link a parent to ${studentName}`}
+          onChange={(event) => onLink(event.target.value)}
+          value=""
+        >
+          <option value="">+ Link parent</option>
+          {available.map((parent) => (
+            <option key={parent.id} value={parent.id}>
+              {getFullName(parent)} — {parent.email}
+            </option>
+          ))}
+        </select>
+      )}
+      {links.length === 0 && available.length === 0 && <span>No parent accounts yet</span>}
+    </div>
   );
 }
 

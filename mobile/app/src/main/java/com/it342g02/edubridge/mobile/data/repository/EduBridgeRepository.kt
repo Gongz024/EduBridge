@@ -22,6 +22,7 @@ import com.it342g02.edubridge.mobile.data.model.StudentClass
 import com.it342g02.edubridge.mobile.data.model.User
 import com.it342g02.edubridge.mobile.data.model.UserBadge
 import com.it342g02.edubridge.mobile.data.remote.EduBridgeApi
+import com.it342g02.edubridge.mobile.data.remote.requireSuccess
 import com.it342g02.edubridge.mobile.util.Dates
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -44,6 +45,8 @@ data class ClassDetail(
     val homework: List<Homework>,
     val missions: List<FamilyLearningMission>,
     val announcements: List<Announcement>,
+    /** Parent links the server shows this teacher: only for students in their own classes. */
+    val parentLinks: List<ParentStudent>,
 )
 
 /** Everything about one enrollment (a student in one class). */
@@ -190,6 +193,7 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
         val homework = async { api.homework(classId) }
         val missions = async { api.familyMissions(classId) }
         val announcements = async { api.announcements(classId) }
+        val parentLinks = async { api.parentStudents() }
         ClassDetail(
             schoolClass = schoolClass.await(),
             enrollments = enrollments.await().sortedBy { it.student?.lastName ?: "" },
@@ -197,10 +201,26 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
             homework = homework.await().sortedByDescending { it.dueDate ?: "" },
             missions = missions.await().sortedByDescending { it.createdAt ?: "" },
             announcements = announcements.await().sortedByDescending { it.createdAt ?: "" },
+            parentLinks = parentLinks.await(),
         )
     }
 
     suspend fun allStudents(): List<User> = api.users(Role.STUDENT).sortedBy { it.lastName ?: "" }
+
+    suspend fun allParents(): List<User> = api.users(Role.PARENT).sortedBy { it.lastName ?: "" }
+
+    /** The server only allows this for a student enrolled in one of the teacher's classes. */
+    suspend fun linkParent(parentId: Long, studentId: Long) = api.createParentStudent(
+        ParentStudent(parent = User(id = parentId), student = User(id = studentId)),
+    )
+
+    suspend fun unlinkParent(linkId: Long) {
+        api.deleteParentStudent(linkId).requireSuccess()
+    }
+
+    suspend fun deleteAnnouncement(announcementId: Long) {
+        api.deleteAnnouncement(announcementId).requireSuccess()
+    }
 
     suspend fun enroll(classId: Long, studentId: Long) = api.createStudentClass(
         StudentClass(
@@ -211,7 +231,7 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
     )
 
     suspend fun unenroll(enrollmentId: Long) {
-        api.deleteStudentClass(enrollmentId)
+        api.deleteStudentClass(enrollmentId).requireSuccess()
     }
 
     suspend fun createLesson(classId: Long, title: String, description: String, objective: String, content: String) =
@@ -227,6 +247,24 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
             ),
         )
 
+    // Edits keep the existing record and send it back whole, as the web pages do.
+    suspend fun updateLesson(classId: Long, lesson: Lesson, title: String, description: String, objective: String, content: String) =
+        api.updateLesson(
+            lesson.id!!,
+            lesson.copy(
+                schoolClass = SchoolClass(id = classId),
+                title = title,
+                description = description.ifBlank { null },
+                learningObjective = objective.ifBlank { null },
+                content = content.ifBlank { null },
+            ),
+        )
+
+    /** Also removes the lesson's materials and completion records (server side). */
+    suspend fun deleteLesson(lessonId: Long) {
+        api.deleteLesson(lessonId).requireSuccess()
+    }
+
     suspend fun addMaterial(lessonId: Long, name: String, description: String, type: String, url: String) =
         api.createLearningMaterial(
             LearningMaterial(
@@ -238,6 +276,22 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
                 createdAt = Dates.nowIso(),
             ),
         )
+
+    suspend fun updateMaterial(lessonId: Long, material: LearningMaterial, name: String, description: String, type: String, url: String) =
+        api.updateLearningMaterial(
+            material.id!!,
+            material.copy(
+                lesson = Lesson(id = lessonId),
+                materialName = name,
+                description = description.ifBlank { null },
+                materialType = type.ifBlank { null },
+                fileUrl = url.ifBlank { null },
+            ),
+        )
+
+    suspend fun deleteMaterial(materialId: Long) {
+        api.deleteLearningMaterial(materialId).requireSuccess()
+    }
 
     suspend fun createHomework(classId: Long, title: String, description: String, dueDate: String?): Homework {
         val created = api.createHomework(
@@ -254,6 +308,22 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
             it.copy(homework = Homework(id = created.id))
         }
         return created
+    }
+
+    suspend fun updateHomework(homework: Homework, title: String, description: String, dueDate: String?) =
+        api.updateHomework(
+            homework.id!!,
+            homework.copy(
+                schoolClass = SchoolClass(id = homework.schoolClass?.id),
+                title = title,
+                description = description,
+                dueDate = dueDate,
+            ),
+        )
+
+    /** Also removes the homework's submissions (server side). */
+    suspend fun deleteHomework(homeworkId: Long) {
+        api.deleteHomework(homeworkId).requireSuccess()
     }
 
     suspend fun createAnnouncement(classId: Long, title: String, message: String, highPriority: Boolean): Announcement {
@@ -398,6 +468,18 @@ class EduBridgeRepository(private val api: EduBridgeApi) {
                 score = score,
                 maxScore = maxScore,
                 gradeDate = Dates.todayIso(),
+                remarks = remarks.ifBlank { null },
+            ),
+        )
+
+    suspend fun updateGrade(grade: Grade, assessment: String, score: Double, maxScore: Double, remarks: String) =
+        api.updateGrade(
+            grade.id!!,
+            grade.copy(
+                studentClass = StudentClass(id = grade.studentClass?.id),
+                assessmentName = assessment,
+                score = score,
+                maxScore = maxScore,
                 remarks = remarks.ifBlank { null },
             ),
         )

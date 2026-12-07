@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.it342g02.edubridge.edubridge.entity.PointTransaction;
+import com.it342g02.edubridge.edubridge.entity.User;
 import com.it342g02.edubridge.edubridge.service.PointTransactionService;
 
 @RestController
@@ -26,8 +28,8 @@ public class PointTransactionController {
     }
 
     @PostMapping
-    public ResponseEntity<PointTransaction> createPointTransaction(@RequestBody PointTransaction pointTransaction) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.createPointTransaction(pointTransaction));
+    public ResponseEntity<PointTransaction> createPointTransaction(@AuthenticationPrincipal User actor, @RequestBody PointTransaction pointTransaction) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createPointTransaction(actor, pointTransaction));
     }
 
     @GetMapping("/{id}")
@@ -42,13 +44,13 @@ public class PointTransactionController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PointTransaction> updatePointTransaction(@PathVariable Long id, @RequestBody PointTransaction pointTransaction) {
-        PointTransaction updated = service.updatePointTransaction(id, pointTransaction);
+    public ResponseEntity<PointTransaction> updatePointTransaction(@AuthenticationPrincipal User actor, @PathVariable Long id, @RequestBody PointTransaction pointTransaction) {
+        PointTransaction updated = service.updatePointTransaction(actor, id, pointTransaction);
         return updated != null ? ResponseEntity.ok(updated) : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePointTransaction(@PathVariable Long id) {
-        return service.deletePointTransaction(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deletePointTransaction(@AuthenticationPrincipal User actor, @PathVariable Long id) {
+        return service.deletePointTransaction(actor, id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }

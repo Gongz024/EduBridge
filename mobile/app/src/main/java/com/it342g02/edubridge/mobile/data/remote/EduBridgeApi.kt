@@ -134,6 +134,9 @@ interface EduBridgeApi {
     @POST("learning-materials")
     suspend fun createLearningMaterial(@Body body: LearningMaterial): LearningMaterial
 
+    @PUT("learning-materials/{id}")
+    suspend fun updateLearningMaterial(@Path("id") id: Long, @Body body: LearningMaterial): LearningMaterial
+
     @DELETE("learning-materials/{id}")
     suspend fun deleteLearningMaterial(@Path("id") id: Long): Response<Unit>
 
@@ -252,6 +255,9 @@ interface EduBridgeApi {
 
     @POST("grades")
     suspend fun createGrade(@Body body: Grade): Grade
+
+    @PUT("grades/{id}")
+    suspend fun updateGrade(@Path("id") id: Long, @Body body: Grade): Grade
 
     @DELETE("grades/{id}")
     suspend fun deleteGrade(@Path("id") id: Long): Response<Unit>

@@ -1,4 +1,5 @@
 import {
+  announcementsApi,
   attendanceApi,
   gradesApi,
   homeworkApi,
@@ -10,6 +11,7 @@ import {
 } from "../api";
 
 const defaultApis = {
+  announcementsApi,
   attendanceApi,
   gradesApi,
   homeworkApi,
@@ -36,14 +38,16 @@ export async function loadParentMonitoringData(studentId, apis = defaultApis) {
         grades: [],
         lessons: [],
         homework: [],
+        announcements: [],
       };
     }
 
-    const [attendance, grades, lessons, assignments] = await Promise.all([
+    const [attendance, grades, lessons, assignments, announcements] = await Promise.all([
       apis.attendanceApi.list({ studentClassId: enrollment.id }),
       apis.gradesApi.list({ studentClassId: enrollment.id }),
       apis.lessonsApi.list({ classId }),
       apis.homeworkApi.list({ classId }),
+      apis.announcementsApi.list({ classId }),
     ]);
 
     const lessonDetails = await Promise.all(lessons.map(async (lesson) => {
@@ -65,6 +69,7 @@ export async function loadParentMonitoringData(studentId, apis = defaultApis) {
       grades,
       lessons: lessonDetails,
       homework,
+      announcements,
     };
   }));
 
