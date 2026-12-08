@@ -82,13 +82,14 @@ export function AuthProvider({ children }) {
   const signup = useCallback(
     async (details) =>
       completeAuth(
-        await authApi.signup({ ...details, role: "TEACHER" }),
+        await authApi.signup(details),
       ),
     [completeAuth],
   );
 
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout }),
+    // updateUser: replace the signed-in user's details after they edit their profile
+    () => ({ user, loading, login, signup, logout, updateUser: setUser }),
     [user, loading, login, signup, logout],
   );
 

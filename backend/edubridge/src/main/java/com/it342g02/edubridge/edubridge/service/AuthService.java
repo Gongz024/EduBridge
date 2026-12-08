@@ -27,21 +27,17 @@ public class AuthService {
         requireText(request.firstName(), "First name");
         requireText(request.lastName(), "Last name");
         requireText(request.email(), "Email");
-        if (request.role() != null && request.role() != Role.TEACHER) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "Public sign-up is only available for teacher accounts.");
-        }
 
         User user = new User();
         user.setFirstName(request.firstName().trim());
         user.setLastName(request.lastName().trim());
         user.setEmail(request.email());
         user.setPasswordHash(request.password());
-        user.setRole(Role.TEACHER);
+        user.setRole(request.role() != null ? request.role() : Role.TEACHER);
         user.setPhoneNumber(request.phoneNumber());
         user.setPreferredLanguage(request.preferredLanguage());
 
-        User saved = userService.createTeacherAccount(user);
+        User saved = userService.createSignupAccount(user);
         return new AuthResponse(jwtService.generateToken(saved), saved);
     }
 

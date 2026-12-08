@@ -1,4 +1,5 @@
 import {
+  announcementsApi,
   attendanceApi,
   gradesApi,
   homeworkApi,
@@ -10,6 +11,7 @@ import {
 } from "../api";
 
 const defaultApis = {
+  announcementsApi,
   attendanceApi,
   gradesApi,
   homeworkApi,
@@ -36,14 +38,16 @@ export async function loadParentMonitoringData(studentId, apis = defaultApis) {
         grades: [],
         lessons: [],
         homework: [],
+        announcements: [],
       };
     }
 
-    const [attendance, grades, lessons, assignments] = await Promise.all([
+    const [attendance, grades, lessons, assignments, announcements] = await Promise.all([
       apis.attendanceApi.list({ studentClassId: enrollment.id }),
       apis.gradesApi.list({ studentClassId: enrollment.id }),
       apis.lessonsApi.list({ classId }),
       apis.homeworkApi.list({ classId }),
+      apis.announcementsApi.list({ classId }),
     ]);
 
     const lessonDetails = await Promise.all(lessons.map(async (lesson) => {
@@ -65,6 +69,7 @@ export async function loadParentMonitoringData(studentId, apis = defaultApis) {
       grades,
       lessons: lessonDetails,
       homework,
+      announcements,
     };
   }));
 
@@ -100,5 +105,24 @@ export function summarizeParentMonitoring(data) {
     reviewedHomeworkCount: homework.filter((item) => item.submission?.status === "GRADED").length,
     lessonCount: lessons.length,
     completedLessonCount: lessons.filter((item) => item.progress?.status === "COMPLETED").length,
+  };
+}
+
+/** Just one child's attendance and grades across their classes (for the parent Attendance and Grades pages). */
+export async function loadChildRecords(studentId, apis = defaultApis) {
+  const enrollments = await apis.studentClassesApi.list({ studentId });
+  const perEnrollment = await Promise.all(enrollments.map(async (enrollment) => {
+    const [attendance, grades] = await Promise.all([
+      apis.attendanceApi.list({ studentClassId: enrollment.id }),
+      apis.gradesApi.list({ studentClassId: enrollment.id }),
+    ]);
+    // records don't always carry their class; attach the enrollment so class names and filters work
+    const withEnrollment = (record) => ({ ...record, studentClass: record.studentClass?.schoolClass ? record.studentClass : enrollment });
+    return { attendance: attendance.map(withEnrollment), grades: grades.map(withEnrollment) };
+  }));
+  return {
+    studentId: Number(studentId),
+    attendance: perEnrollment.flatMap((item) => item.attendance),
+    grades: perEnrollment.flatMap((item) => item.grades),
   };
 }

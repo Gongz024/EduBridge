@@ -1,0 +1,146 @@
+/* AttendanceCalendar and GradeSummary (parent and student Attendance / Grades pages) */
+.parent-records-card {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.parent-records-card .academic-record-history {
+  margin-top: 0;
+}
+
+.attendance-calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.attendance-calendar-month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attendance-calendar-month h2 {
+  min-width: 170px;
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.attendance-calendar-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-calendar-summary li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.attendance-calendar {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.attendance-calendar th {
+  padding: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.attendance-day {
+  height: 96px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.attendance-day .academic-status {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attendance-day-number {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.attendance-day.is-outside {
+  background: var(--color-background);
+  color: var(--color-text-light);
+}
+
+.attendance-day.is-today .attendance-day-number {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.attendance-calendar-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* teacher calendar: the whole cell is a button that selects the day */
+.attendance-day.is-selectable {
+  padding: 0;
+}
+
+.attendance-day-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+
+.attendance-day-button:hover {
+  background: var(--color-surface-muted);
+}
+
+.attendance-day-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.attendance-day.is-selected {
+  background: var(--color-primary-light);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.attendance-day.is-selected .attendance-day-button:hover {
+  background: none;
+}
+
+.attendance-history {
+  display: grid;
+  gap: 14px;
+}

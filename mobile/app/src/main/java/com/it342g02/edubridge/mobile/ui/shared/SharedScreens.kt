@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.it342g02.edubridge.mobile.BuildConfig
 import com.it342g02.edubridge.mobile.data.model.Notification
+import com.it342g02.edubridge.mobile.data.model.Role
 import com.it342g02.edubridge.mobile.data.model.User
 import com.it342g02.edubridge.mobile.ui.components.Avatar
 import com.it342g02.edubridge.mobile.ui.components.ChipTone
@@ -64,7 +65,7 @@ private fun iconFor(n: Notification): ImageVector = when {
 }
 
 @Composable
-fun NotificationsScreen(user: User) {
+fun NotificationsScreen(user: User, onOpenClass: (Long) -> Unit = {}) {
     val repo = LocalAppContainer.current.repository
     val actions = rememberActionRunner()
     val loader = rememberLoader(user.id) { repo.notifications(user.id!!) }
@@ -88,8 +89,14 @@ fun NotificationsScreen(user: User) {
         }
 
         items(notifications, key = { it.id ?: it.hashCode().toLong() }) { n ->
-            EduCard(onClick = if (n.isUnread) {
-                { actions.run(onSuccess = loader.reload) { repo.markRead(n) } }
+            // a teacher's enrollment request opens the class, where it can be accepted or rejected
+            val classTarget = n.schoolClass?.id?.takeIf { user.role == Role.TEACHER }
+            EduCard(onClick = if (n.isUnread || classTarget != null) {
+                {
+                    // navigate after marking read: leaving the screen would cancel the update
+                    val open = { if (classTarget != null) onOpenClass(classTarget) else loader.reload() }
+                    if (n.isUnread) actions.run(onSuccess = open) { repo.markRead(n) } else open()
+                }
             } else null) {
                 Row(verticalAlignment = Alignment.Top) {
                     IconTile(iconFor(n))

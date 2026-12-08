@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.it342g02.edubridge.mobile.data.model.AttendanceStatus
+import com.it342g02.edubridge.mobile.data.model.Grade
 import com.it342g02.edubridge.mobile.data.model.HomeworkSubmission
 import com.it342g02.edubridge.mobile.data.model.MissionParticipation
 import com.it342g02.edubridge.mobile.data.model.Status
@@ -185,6 +186,7 @@ fun StudentRecordScreen(enrollmentId: Long) {
     val actions = rememberActionRunner()
     val loader = rememberLoader(enrollmentId) { repo.enrollmentRecord(enrollmentId) }
     var addingGrade by rememberSaveable { mutableStateOf(false) }
+    var editingGrade by remember { mutableStateOf<Grade?>(null) }
 
     LoadedList(loader) { r ->
         val student = r.enrollment.student
@@ -213,7 +215,7 @@ fun StudentRecordScreen(enrollmentId: Long) {
                 SectionHeader("Grades", "${r.grades.size} recorded")
                 Spacer(Modifier.height(4.dp))
                 if (r.grades.isEmpty()) Text("No grades yet.", style = MaterialTheme.typography.bodySmall)
-                r.grades.forEach { GradeItem(it) }
+                r.grades.forEach { g -> GradeItem(g, onClick = { editingGrade = g; addingGrade = true }) }
                 Spacer(Modifier.height(8.dp))
                 SecondaryButton("Record grade", { addingGrade = true }, icon = Icons.Outlined.Add)
             }
@@ -231,30 +233,38 @@ fun StudentRecordScreen(enrollmentId: Long) {
     }
 
     if (addingGrade) {
-        var name by rememberSaveable { mutableStateOf("") }
-        var score by rememberSaveable { mutableStateOf("") }
-        var max by rememberSaveable { mutableStateOf("100") }
-        var remarks by rememberSaveable { mutableStateOf("") }
+        val editing = editingGrade
+        var name by rememberSaveable { mutableStateOf(editing?.assessmentName ?: "") }
+        var score by rememberSaveable { mutableStateOf(editing?.score?.let(::plainNumber) ?: "") }
+        var max by rememberSaveable { mutableStateOf(editing?.maxScore?.let(::plainNumber) ?: "100") }
+        var remarks by rememberSaveable { mutableStateOf(editing?.remarks ?: "") }
         val scoreValue = score.toDoubleOrNull()
         val maxValue = max.toDoubleOrNull()
+        val error = gradeError(score, max)
+        val close = { addingGrade = false; editingGrade = null }
         FormDialog(
-            title = "Record grade",
+            title = if (editing == null) "Record grade" else "Edit grade",
             confirmText = "Save",
             busy = actions.busy,
-            confirmEnabled = name.isNotBlank() && scoreValue != null && maxValue != null && maxValue > 0,
-            onDismiss = { addingGrade = false },
+            confirmEnabled = name.isNotBlank() && error == null && scoreValue != null && maxValue != null,
+            onDismiss = close,
             onConfirm = {
-                actions.run("Grade recorded", onSuccess = { addingGrade = false; loader.reload() }) {
-                    repo.addGrade(enrollmentId, name.trim(), scoreValue!!, maxValue!!, remarks.trim())
+                actions.run(if (editing == null) "Grade recorded" else "Grade updated", onSuccess = { close(); loader.reload() }) {
+                    if (editing == null) {
+                        repo.addGrade(enrollmentId, name.trim(), scoreValue!!, maxValue!!, remarks.trim())
+                    } else {
+                        repo.updateGrade(editing, name.trim(), scoreValue!!, maxValue!!, remarks.trim())
+                    }
                 }
             },
         ) {
-            EduTextField("Assessment", name, { name = it }, placeholder = "e.g. Quiz 3")
+            EduTextField("Assessment", name, { name = it.take(255) }, placeholder = "e.g. Quiz 3")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 EduTextField("Score", score, { score = it }, Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
                 EduTextField("Out of", max, { max = it }, Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
             }
-            EduTextField("Remarks (optional)", remarks, { remarks = it })
+            error?.let { Text(it, color = EduColors.Danger, style = MaterialTheme.typography.bodySmall) }
+            EduTextField("Remarks (optional)", remarks, { remarks = it.take(255) })
         }
     }
 }
@@ -439,3 +449,21 @@ fun MissionReviewScreen(missionId: Long) {
         }
     }
 }
+
+// Same score rules as the web grade form (src/utils/gradeValidation.js).
+private val DECIMAL_SCORE = Regex("""^\d{1,4}(\.\d{1,2})?$""")
+
+internal fun gradeError(score: String, max: String): String? {
+    val s = score.trim()
+    val m = max.trim()
+    return when {
+        s.isNotEmpty() && !DECIMAL_SCORE.matches(s) -> "Enter a non-negative score with up to two decimal places."
+        m.isNotEmpty() && !DECIMAL_SCORE.matches(m) -> "Enter a positive maximum with up to two decimal places."
+        m.isNotEmpty() && m.toDouble() <= 0 -> "Maximum score must be greater than zero."
+        s.isNotEmpty() && m.isNotEmpty() && s.toDouble() > m.toDouble() -> "Score cannot exceed the maximum score."
+        else -> null
+    }
+}
+
+private fun plainNumber(value: Double): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()

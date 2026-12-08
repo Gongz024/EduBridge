@@ -1,13 +1,537 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>edubridge</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduBridge: school progress app for parents and teachers</title>
+<meta name="description" content="Teachers record grades, attendance and homework on the web; parents follow their child's progress in the EduBridge Android app.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduBridge: school progress app for parents and teachers">
+<meta property="og:description" content="Grades, attendance and homework from class, on the parent's phone.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f5f6f1">
+<!-- <link rel="canonical" href="https://[the school's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style>
+:root {
+  /* palette matches the web app tokens in src/index.css */
+  --p-bg: #f5f6f1; --p-surface: #ebeee7; --p-ink: #24332f; --p-muted: #71807a;
+  --p-accent: #24584e; --p-accent-ink: #ffffff; --p-action: #24584e; --p-action-ink: #ffffff;
+  --p-inv-bg: #1c463e; --p-inv-surface: #24584e; --p-inv-ink: #ffffff; --p-inv-muted: #b9cbc4;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #1c463e; --p-inv-action: #ffffff; --p-inv-action-ink: #1c463e;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+<link rel="stylesheet" href="/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="/assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/assets/ui/checklist/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/assets/moments/moments.js">
+<link rel="modulepreload" href="/assets/moments/lib.js">
+<link rel="modulepreload" href="/assets/moments/liquid-type/moment.js">
+<link rel="stylesheet" href="/assets/moments/liquid-type/moment.css">
+<style>
+  /* the hero collage's pieces: sized in % of the collage, their text in container units */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 22px 48px -22px rgb(0 0 0 / .4); }
+  .ly-collage .ly-piece img { width: 100%; height: 100%; object-fit: cover; }
+  .ly-collage .pc-list { background: #fff; color: #24332f; padding: 4.4cqw 4.4cqw 3.6cqw; display: grid; align-content: start; gap: 1.8cqw; font: 400 max(13px, 2.1cqw)/1.35 var(--font-text); }
+  .pc-list h4 { font: 500 4.2cqw/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0 0 1cqw; }
+  .pc-list .it { display: grid; grid-template-columns: 1fr auto; gap: .4cqw 2cqw; padding-top: 1.8cqw; border-top: 1px solid rgb(36 51 47 / .12); }
+  .pc-list .it b { font-weight: 500; }
+  .pc-list .it small { grid-column: 1; color: #71807a; font-size: max(13px, 1.8cqw); }
+  .pc-list .it span { color: #2f7a61; font-weight: 500; }
+  .pc-list .it span.due { color: #b7822e; }
+  .ly-collage .pc-figure { background: #fff; color: #24332f; padding: 3.4cqw 3.8cqw; display: grid; gap: 1.2cqw; font: 400 max(13px, 1.9cqw)/1.3 var(--font-text); }
+  .pc-figure .lbl { color: #71807a; }
+  .pc-figure strong { font: 500 7cqw/1 var(--font-display); letter-spacing: -0.03em; }
+  .pc-figure .bar { height: 1.4cqw; border-radius: 99px; background: #e3efeb; overflow: hidden; }
+  .pc-figure .bar i { display: block; height: 100%; width: var(--k); background: var(--p-accent); border-radius: inherit; }
+  .ly-collage .pc-note { background: #fff; color: #24332f; padding: 3.6cqw 4cqw; display: grid; gap: 1.2cqw; font: 400 max(13px, 2cqw)/1.35 var(--font-text); }
+  .pc-note small { color: var(--p-accent); font-weight: 500; font-size: max(13px, 1.8cqw); }
+  .pc-note strong { font: 500 3.8cqw/1.1 var(--font-display); letter-spacing: -0.02em; }
+  @media (max-width: 639px) { .pc-list .it:nth-of-type(n+4), .pc-list .it small { display: none; } }
+
+  /* app-frame: the teacher's homework list beside the open family mission */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane--open > .ui-doc { padding: var(--s-6); }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  #features .panel { --p-h: 300px; }
+  #setup .panel { --p-h: 300px; }
+  .menu-card .panel { --p-h: 200px; }
+  @media (max-width: 639px) { #features .panel { --p-h: 180px; } #setup .panel { --p-h: 260px; } }
+  /* the statement set in four lines so it fills its screen */
+  #statement .mo-lt__type { max-width: 9ch; }
+  #faq .faq__app { display: flex; align-items: center; gap: var(--s-3); }
+  #faq .faq__app img { width: 32px; height: 32px; flex: none; }
+  /* Geist's ascenders and descenders need more than the kit's .86 line for the name set wide */
+  #contact .close__word { line-height: 1.1; }
+  /* the hero's button at the page's one button height, like the nav's and the close's copy of the same action */
+  html .hero--triptych .hero__cta .btn { height: var(--btn-h); font-size: var(--t-body); }
+  /* the questions' photograph takes what the left column leaves of the screen */
+  #faq .grid > .span-5 { display: flex; flex-direction: column; align-self: stretch; }
+  #faq .faq__photo { flex: none; height: clamp(240px, 40svh, 400px); margin-top: var(--s-6); }
+  @media (max-width: 1023px) { #faq .faq__photo { flex: none; height: 280px; } }
+  @media (max-width: 639px) { #faq .faq__photo { display: none; } }
+  /* the three steps stack (two-up from 1024, one column below): two screens there */
+  @media (max-width: 1279px) { #setup { --h: 2; --hm: 2; } }
+</style>
+</head>
+<body>
+<!-- type: software (an app schools use: web workspace for teachers, Android app for parents and students)
+     deal: hero triptych, nav nav-cards, close close-word, footer footer-columns, rhythm dark-band, buttons arrow,
+           mark stack, palette white-link-blue (a white page and a school-ink blue), type geist, ground sky,
+           card grounds gradient-mesh (one group: #features)
+     moments: liquid-type on the statement section (#statement) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>EduBridge</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#app">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#app">
+              <div class="panel"><img class="frame__img" src="/assets/img/photo-f204198734-500.jpg" width="500" height="333" loading="lazy" decoding="async" alt="A teacher standing beside pupils working at a table" data-source="stand-in" data-subject="classroom"></div>
+              <span class="t-card">Teacher workspace</span>
+              <span class="t-small muted">Grades, attendance and homework on the web</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel"><img class="frame__img" src="/assets/img/photo-f186239739-500.jpg" width="500" height="333" loading="lazy" decoding="async" alt="An adult reading a picture book with a child on the floor" data-source="stand-in" data-subject="parent and child"></div>
+              <span class="t-card">Parent app</span>
+              <span class="t-small muted">Each child's progress on an Android phone</span>
+            </a>
+            <a class="menu-card span-4" href="#setup">
+              <div class="panel"><img class="frame__img" src="/assets/img/photo-f203273534-500.jpg" width="500" height="333" loading="lazy" decoding="async" alt="An adult and a child pointing at the page of an open book" data-source="stand-in" data-subject="reading together"></div>
+              <span class="t-card">Family missions</span>
+              <span class="t-small muted">Tasks from class to do together at home</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#features">Parents</a></div>
+      <div class="nav__item"><a class="nav__link" href="#setup">Setup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Sign in</a>
+      <a class="btn btn--primary" href="/signup">Start your connection now</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="span-3">
+        <h1 id="hero-h">School progress app for parents</h1>
+        <p class="hero__lead">Teachers record grades, attendance and homework once. Parents see four figures for each child on Android: average grade, attendance, homework due and points.</p>
+      </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="A parent reading with a child beside the child's homework list and attendance in EduBridge, then a class announcement and grades, then a family mission">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece" style="left: 40%; top: 38%; width: 56%; height: 58%"><img src="/assets/img/photo-f186239739-960.jpg" srcset="/assets/img/photo-f186239739-500.jpg 500w, /assets/img/photo-f186239739-960.jpg 960w" sizes="(max-width: 639px) 70vw, 400px" width="960" height="640" alt="" style="object-position: 40% 50%" fetchpriority="high" data-source="stand-in" data-subject="parent and child"></div>
+          <div class="ly-piece pc-list" style="left: 4%; top: 6%; width: 50%">
+            <h4>Homework this week</h4>
+            <div class="it"><b>Fractions worksheet</b><span>Submitted</span><small>Grade 5 Math</small></div>
+            <div class="it"><b>Plant diary, day 4</b><span>Submitted</span><small>Grade 5 Science</small></div>
+            <div class="it"><b>Reading log</b><span class="due">Due Friday</span><small>Grade 5 English</small></div>
+            <div class="it"><b>Map of the school</b><span class="due">Due Monday</span><small>Grade 5 Social Studies</small></div>
+          </div>
+          <div class="ly-piece pc-figure" style="left: 58%; top: 8%; width: 38%">
+            <span class="lbl">Attendance this term</span>
+            <strong>96%</strong>
+            <span class="bar" style="--k: 96%"><i></i></span>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 62%; height: 48%"><img src="/assets/img/photo-f204198734-960.jpg" srcset="/assets/img/photo-f204198734-500.jpg 500w, /assets/img/photo-f204198734-960.jpg 960w" sizes="(max-width: 639px) 70vw, 400px" width="960" height="640" alt="" style="object-position: 50% 40%" data-source="stand-in" data-subject="classroom"></div>
+          <div class="ly-piece pc-note" style="left: 6%; top: 60%; width: 48%">
+            <small>Announcement · Grade 5</small>
+            <strong>Science fair on Friday</strong>
+            <span>Bring the plant diary to class.</span>
+          </div>
+          <div class="ly-piece pc-list" style="left: 58%; top: 40%; width: 38%">
+            <h4>Grades</h4>
+            <div class="it"><b>Math quiz</b><span>92%</span></div>
+            <div class="it"><b>Spelling test</b><span>88%</span></div>
+            <div class="it"><b>Science project</b><span>95%</span></div>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 34%; top: 6%; width: 62%; height: 52%"><img src="/assets/img/photo-f203273534-960.jpg" srcset="/assets/img/photo-f203273534-500.jpg 500w, /assets/img/photo-f203273534-960.jpg 960w" sizes="(max-width: 639px) 70vw, 400px" width="960" height="640" alt="" style="object-position: 50% 50%" data-source="stand-in" data-subject="reading together"></div>
+          <div class="ly-piece pc-note" style="left: 4%; top: 30%; width: 44%">
+            <small>Family mission</small>
+            <strong>Measure five things at home</strong>
+            <span>Your child learns length in centimetres.</span>
+          </div>
+          <div class="ly-piece pc-figure" style="left: 56%; top: 66%; width: 40%">
+            <span class="lbl">Points this term</span>
+            <strong>340</strong>
+            <span class="bar" style="--k: 68%"><i></i></span>
+          </div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="/signup">Start your connection now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="app-h">Homework and missions in the EduBridge workspace</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>The teacher sees who handed in each homework and marks it. A family mission tells parents what the child learns, how to do it at home, and what the teacher thought.</p>
+          <p><a class="link" href="/login">Sign in to the workspace</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The EduBridge teacher workspace: a list of homework by student beside an open family mission with the teacher's feedback" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Handed in" data-work="Marking" data-done="Marked">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Grade 5 Science <i>/</i> <b>Homework</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 4.5h11v8h-11z"/><path d="M5.5 2.5v2M10.5 2.5v2"/></svg>Attendance</span>
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Homework<em>24</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Grades</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Missions<em>3</em></span>
+                <span class="ui-win__label">Classes</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Grade 5 Math</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Grade 5 English</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Student</span><span>Homework</span><span>Status</span><span>Due</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">AL</span><span class="ui-win__who">Ana Lopez</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st" data-st>Handed in</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BC</span><span class="ui-win__who">Ben Cruz</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st" data-st>Handed in</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">CD</span><span class="ui-win__who">Chloe Diaz</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st" data-st>Handed in</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">DR</span><span class="ui-win__who">Daniel Reyes</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-you" data-st>Not handed in</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">EG</span><span class="ui-win__who">Elena Garcia</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FS</span><span class="ui-win__who">Felix Santos</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">GT</span><span class="ui-win__who">Grace Tan</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">HM</span><span class="ui-win__who">Hugo Mendes</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">IP</span><span class="ui-win__who">Iris Park</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">JV</span><span class="ui-win__who">Jonah Vega</span><span class="ui-win__sub">Plant diary, day 4</span><span class="ui-win__st is-done" data-st>Marked</span><span class="ui-win__age">Mon</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Family mission · Grade 5 Math</div>
+              <div class="ui-doc__title">Measure five things at home</div>
+              <div class="ui-doc__text">What your child learns: <mark class="ui-doc__mark is-on">length in centimetres</mark>, and how to read a ruler from zero.</div>
+              <div class="ui-doc__text">How to do it: pick five things together, a spoon, a shoe, a door handle. Your child measures; you <mark class="ui-doc__mark" data-kind="Points" data-msg="Done together: 20 points for your child." data-where="Added when the teacher marks it">write the numbers down</mark>.</div>
+              <div class="ui-doc__text">Bring the list to class on Friday. We will put every family's numbers on one wall chart.</div>
+              <div class="ui-doc__text">Teacher feedback appears here once the mission is marked.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Teacher feedback</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Good measuring. Next time, try something longer than your ruler.</div>
+              <div class="ui-doc__where" data-doc-where>Grade 5 Math, marked Monday</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What parents see in EduBridge. <span class="muted">Each child, every class.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Grades tab with the average across classes</h3>
+            <p>Every grade the teacher saves counts toward the average on the parent's home screen.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="21">
+              <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:56px;--ay-sm:56px" data-ui-loop>
+                <div class="ui ui-panel ui-stat" data-ui="stat" data-from="81" data-to="86" data-suffix="%">
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top">
+                      <span class="ui-stat__label">Average grade, Grade 5</span>
+                      <span class="ui-stat__range">This term<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></span>
+                    </div>
+                    <div class="ui-stat__line">
+                      <span class="ui-stat__num" data-stat-num>86%</span>
+                      <span class="ui-chip ui-chip--plain ui-stat__delta"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5v-7M3 5.5l3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>5 pts</span>
+                      <span class="ui-stat__sub">vs. last term</span>
+                    </div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                      <g class="ui-stat__bars"><rect rx="3" x="0.00" y="49.04" width="21.14" height="70.96"/><rect rx="3" x="29.14" y="40.86" width="21.14" height="79.14"/><rect rx="3" x="58.29" y="44.95" width="21.14" height="75.05"/><rect rx="3" x="87.43" y="36.76" width="21.14" height="83.24"/><rect rx="3" x="116.57" y="42.22" width="21.14" height="77.78"/><rect rx="3" x="145.71" y="34.04" width="21.14" height="85.96"/><rect rx="3" x="174.86" y="38.13" width="21.14" height="81.87"/><rect rx="3" x="204.00" y="29.94" width="21.14" height="90.06"/><rect rx="3" x="233.14" y="35.40" width="21.14" height="84.60"/><rect rx="3" x="262.29" y="25.85" width="21.14" height="94.15"/><rect rx="3" x="291.43" y="31.31" width="21.14" height="88.69"/><rect rx="3" x="320.57" y="23.12" width="21.14" height="96.88"/><rect rx="3" x="349.71" y="27.21" width="21.14" height="92.79"/><rect rx="3" x="378.86" y="16.30" width="21.14" height="103.70"/></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>Week 1</span><span>Week 7</span><span>This week</span></div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open m-nolift span-6">
+            <h3>Attendance tab for each class</h3>
+            <p>Each day the teacher marks the register, the parent app shows present, late or absent.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="34">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:456px;--ax:max(24px, 50% - 228px);--ay:48px;--ay-sm:24px">
+                <div class="ui ui-panel ui-win" data-ui="window" data-ui-opts='{"compact":true}' data-open="Late" data-work="Late" data-done="Present">
+                  <div class="ui-win__bar">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-win__crumb">Ana <i>/</i> <b>Attendance</b></span>
+                    <span class="ui-spacer"></span>
+                  </div>
+                  <div class="ui-win__body">
+                    <div class="ui-win__main">
+                      <div class="ui-win__cols" aria-hidden="true"><span>Class</span><span>Day</span><span>Status</span><span>Time</span></div>
+                      <ul class="ui-win__rows">
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SC</span><span class="ui-win__who">Grade 5 Science</span><span class="ui-win__sub">Thursday</span><span class="ui-win__st is-done" data-st>Present</span><span class="ui-win__age">8:02</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">MA</span><span class="ui-win__who">Grade 5 Math</span><span class="ui-win__sub">Thursday</span><span class="ui-win__st is-done" data-st>Present</span><span class="ui-win__age">9:30</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">EN</span><span class="ui-win__who">Grade 5 English</span><span class="ui-win__sub">Wednesday</span><span class="ui-win__st is-you" data-st>Late</span><span class="ui-win__age">10:14</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">SS</span><span class="ui-win__who">Grade 5 Social Studies</span><span class="ui-win__sub">Wednesday</span><span class="ui-win__st is-done" data-st>Present</span><span class="ui-win__age">13:00</span></li>
+                        <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">SC</span><span class="ui-win__who">Grade 5 Science</span><span class="ui-win__sub">Tuesday</span><span class="ui-win__st is-done" data-st>Present</span><span class="ui-win__age">8:01</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Posts class announcements to parents</h3>
+          <p>Teachers post a notice once and every linked parent of that class reads it.</p>
+          <div class="panel" data-fx="gradient-mesh" data-fx-seed="47">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Science fair on Friday<time>now</time></span><span class="ui-note__body">Grade 5 Science, from the class teacher</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Open</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Fractions worksheet marked<time>2h</time></span><span class="ui-note__body">Grade 5 Math, 92%</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Reading log due Friday<time>1d</time></span><span class="ui-note__body">Grade 5 English</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open m-nolift span-6">
+          <h3>Lists homework in the parent app</h3>
+          <p>Parents see each homework with its due day and whether it was handed in.</p>
+          <div class="panel" data-fx="gradient-mesh" data-fx-seed="58">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:40px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Homework this week</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>2 of 5</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Fractions worksheet</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Plant diary, day 4</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Reading log, due Friday</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Map of the school, due Monday</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Measure five things at home</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="statement" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div class="section-head" data-moment="liquid-type" style="max-width: none">
+        <h2 class="mo-lt__type" id="statement-h">Parents see what teachers record</h2>
+        <p class="t-lead">Each grade, attendance mark and homework status shows in the parent's app once the teacher saves it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="setup" aria-labelledby="setup-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="setup-h">Connect a family in 3 steps</h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>Set up the class in the web app</h3>
+          <p>The teacher creates the class and posts its first homework on the web.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:40px" data-ui-loop>
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Grade 5 Science</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>1 of 4</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:0.25"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Create the class</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Add the first lesson</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Post homework</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Take attendance</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>Students join from the app</h3>
+          <p>Each student signs up in the Android app; the teacher finds the account and adds it to the class.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:40px;--ay-sm:40px">
+              <div class="ui ui-panel ui-search" data-ui="search">
+                <div class="ui-search__field">
+                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                  <span class="ui-search__q"><span data-search-q>ana lopez</span><i class="ui-search__caret"></i></span>
+                  <kbd class="ui-search__kbd">Ctrl K</kbd>
+                </div>
+                <div class="ui-search__group">Student accounts</div>
+                <ul class="ui-search__list" data-search-list>
+                  <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg></span><span class="ui-search__t"><b>Ana Lopez</b>, add to Grade 5 Science</span><span class="ui-search__m">Student</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg></span><span class="ui-search__t"><b>Ana Lopez</b> in Grade 5 Math</span><span class="ui-search__m">Class</span></li>
+                  <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg></span><span class="ui-search__t"><b>Ana Lopez</b> in Grade 5 English</span><span class="ui-search__m">Class</span></li>
+                </ul>
+                <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to add</span></div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>Parents link their child</h3>
+          <p>In the parent app, Add child takes the email of the child's student account.</p>
+          <div class="panel panel--flush">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">AL</span><span class="ui-note__text"><span class="ui-note__title">Ana linked<time>now</time></span><span class="ui-note__body">Grade 5 Science and Math</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Worksheet marked<time>2h</time></span><span class="ui-note__body">Grade 5 Math, 92%</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Reading log due<time>1d</time></span><span class="ui-note__body">Grade 5 English</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">What schools and parents ask before they start.</p>
+          <p class="faq__app"><img data-icon="android" src="/assets/icons/android.svg" alt="" width="32" height="32" loading="lazy" decoding="async">Parent and student app for Android</p>
+          <p><a class="link" href="mailto:hello@edubridge.example">Email the EduBridge team</a></p>
+          <div class="frame frame--photo faq__photo"><img class="frame__img" src="/assets/img/photo-f93791902-960.jpg" srcset="/assets/img/photo-f93791902-500.jpg 500w, /assets/img/photo-f93791902-960.jpg 960w" sizes="(max-width: 1023px) 100vw, 40vw" width="960" height="640" alt="A teacher and young pupils leaning over a book on a table" loading="lazy" decoding="async" data-source="stand-in" data-subject="teacher with pupils"></div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Is the parent app on iPhone?</h3><p>Not yet. Everyone can sign in on the EduBridge website in any browser; parents and students also have the Android app.</p></div>
+          <div class="faq__item"><h3>How does a parent link to their child?</h3><p>In the app, the parent taps Add child and types the email of the child's student account.</p></div>
+          <div class="faq__item"><h3>Can a parent follow more than one child?</h3><p>Yes. Link each child once, then switch between them at the top of the app.</p></div>
+          <div class="faq__item"><h3>Who signs in to the EduBridge website?</h3><p>Teachers, parents and students, each with their own account.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Start your connection now</h2><p class="t-lead">Teachers, parents and students each sign up with their own account, on the web or in the Android app.</p></div>
+        <a class="btn btn--primary" href="/signup">Start your connection now<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">EduBridge</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="stack" aria-hidden="true"></span>EduBridge</a>
+          <p class="footer__lede">Class progress, shared with home.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#app">Teacher workspace</a></li><li><a href="#statement">Updates</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Parents</h3><ul><li><a href="#features">Parent app</a></li><li><a href="#features-h">Announcements</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Setup</h3><ul><li><a href="#setup">Three steps</a></li><li><a href="/login">Sign in</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#faq">Answers</a></li><li><a href="mailto:hello@edubridge.example">Contact</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 EduBridge</span>
+        <div class="socials"></div>
+        <a class="credits" href="/credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="/signup">Start your connection now</a>
+</nav>
+
+<script type="module" src="/assets/system.js"></script>
+<script type="module" src="/assets/motion/motion.js"></script>
+<script type="module" src="/assets/layout/layout.js"></script>
+</body>
 </html>

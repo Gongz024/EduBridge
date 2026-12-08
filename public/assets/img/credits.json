@@ -1,0 +1,65 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f186239739.jpg",
+   "files": [
+    "photo-f186239739-500.jpg",
+    "photo-f186239739-960.jpg",
+    "photo-f186239739.jpg"
+   ],
+   "id": "f186239739",
+   "alt": "Caregiver reading to child in a bright, colorful playroom during a warm afternoon",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Caregiver_reading_to_child_in_a_bright,_colorful_playroom_during_a_warm_afternoon.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f203273534.jpg",
+   "files": [
+    "photo-f203273534-500.jpg",
+    "photo-f203273534-960.jpg",
+    "photo-f203273534.jpg"
+   ],
+   "id": "f203273534",
+   "alt": "Child and adult point to pages in an open book during a daytime reading",
+   "by": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Child_and_adult_point_to_pages_in_an_open_book_during_a_daytime_reading.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f204198734.jpg",
+   "files": [
+    "photo-f204198734-500.jpg",
+    "photo-f204198734-960.jpg",
+    "photo-f204198734.jpg"
+   ],
+   "id": "f204198734",
+   "alt": "SAM Labs classroom lesson, UK primary school (2017)",
+   "by": "SAM Labs",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SAM_Labs_classroom_lesson,_UK_primary_school_(2017).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f93791902.jpg",
+   "files": [
+    "photo-f93791902-500.jpg",
+    "photo-f93791902-960.jpg",
+    "photo-f93791902.jpg"
+   ],
+   "id": "f93791902",
+   "alt": "Primary Students at the International School of Western Australia",
+   "by": "ISWAschool",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Primary_Students_at_the_International_School_of_Western_Australia_.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

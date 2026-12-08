@@ -77,6 +77,7 @@ import com.it342g02.edubridge.mobile.ui.parent.rememberParentState
 import com.it342g02.edubridge.mobile.ui.shared.NotificationsScreen
 import com.it342g02.edubridge.mobile.ui.shared.ProfileScreen
 import com.it342g02.edubridge.mobile.ui.student.StudentHomeScreen
+import com.it342g02.edubridge.mobile.ui.student.JoinClassScreen
 import com.it342g02.edubridge.mobile.ui.student.StudentHomeworkScreen
 import com.it342g02.edubridge.mobile.ui.student.StudentLessonsScreen
 import com.it342g02.edubridge.mobile.ui.student.StudentProgressScreen
@@ -105,6 +106,7 @@ object Routes {
     const val S_HOMEWORK = "student/homework"
     const val S_LESSONS = "student/lessons"
     const val S_PROGRESS = "student/progress"
+    const val S_JOIN = "student/join"
 
     const val P_HOME = "parent/home"
     const val P_MISSIONS = "parent/missions"
@@ -155,6 +157,7 @@ private fun detailTitle(route: String?): String = when (route) {
     Routes.T_SUBMISSIONS -> "Submissions"
     Routes.T_MISSION -> "Mission Review"
     Routes.NOTIFICATIONS -> "Notifications"
+    Routes.S_JOIN -> "Join a class"
     else -> ""
 }
 
@@ -298,15 +301,23 @@ private fun MainScaffold(user: User) {
                     .padding(padding),
             ) {
                 NavHost(nav, startDestination = tabs.first().route) {
-                    composable(Routes.NOTIFICATIONS) { NotificationsScreen(user) }
+                    composable(Routes.NOTIFICATIONS) {
+                        NotificationsScreen(user, onOpenClass = { nav.navigate(Routes.teacherClass(it)) })
+                    }
                     composable(Routes.PROFILE) { ProfileScreen(user) }
 
                     when (user.role) {
                         Role.STUDENT -> {
                             val overview = studentOverview!!
                             composable(Routes.S_HOME) {
-                                StudentHomeScreen(user, overview, onOpen = { nav.navigateToTab(it) })
+                                StudentHomeScreen(
+                                    user,
+                                    overview,
+                                    onOpen = { nav.navigateToTab(it) },
+                                    onJoinClass = { nav.navigate(Routes.S_JOIN) },
+                                )
                             }
+                            composable(Routes.S_JOIN) { JoinClassScreen(user) }
                             composable(Routes.S_HOMEWORK) { StudentHomeworkScreen(user, overview) }
                             composable(Routes.S_LESSONS) { StudentLessonsScreen(user, overview) }
                             composable(Routes.S_PROGRESS) { StudentProgressScreen(overview) }

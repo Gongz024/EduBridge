@@ -12,7 +12,7 @@
   width: min(100%, 360px);
   gap: 7px;
   color: var(--color-text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -27,14 +27,14 @@
   padding: 8px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
 }
 
 .homework-field-error {
-  color: #b42318;
-  font-size: 12px;
+  color: var(--color-danger);
+  font-size: 0.75rem;
   font-weight: 400;
 }
 
@@ -56,7 +56,7 @@
 .homework-status-note {
   margin: 0 0 16px;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .homework-list,
@@ -82,13 +82,13 @@
 .homework-review h2 {
   margin: 6px 0 0;
   color: var(--color-text);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .homework-due-date,
 .homework-review-summary {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .homework-instructions,
@@ -96,7 +96,7 @@
 .homework-feedback {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -125,14 +125,14 @@
 .homework-missing-list h3 {
   margin: 0;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .homework-submission-status {
   display: inline-block;
   margin-top: 4px;
   color: var(--color-primary-dark);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -145,7 +145,7 @@
   gap: 12px;
   padding: 14px;
   border-radius: var(--radius-sm);
-  background: #f8faf7;
+  background: var(--color-surface-muted);
 }
 
 .homework-review-form label span {
@@ -163,7 +163,7 @@
 .homework-missing-list p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .student-homework-section {
@@ -180,13 +180,13 @@
 .student-homework-card h3 {
   margin: 7px 0 0;
   color: var(--color-text);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .student-homework-card > p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -195,7 +195,7 @@
   display: grid;
   gap: 7px;
   color: var(--color-text);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -205,7 +205,7 @@
   padding: 9px 11px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   resize: vertical;
@@ -232,7 +232,7 @@
 .parent-homework-section h4 {
   margin: 0;
   color: var(--color-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .parent-homework-list {
@@ -247,19 +247,19 @@
   padding: 13px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .parent-homework-row h5 {
   margin: 0 0 4px;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .parent-homework-row p {
   margin: 4px 0 0;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   white-space: pre-wrap;
 }

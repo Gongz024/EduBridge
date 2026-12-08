@@ -17,7 +17,7 @@ export function getRoleLabel(user) {
 export function getRoleHomePath(user) {
   switch (user?.role) {
     case "TEACHER":
-      return "/";
+      return "/dashboard";
 
     case "STUDENT":
       return "/student";

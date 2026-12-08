@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  announcementsApi,
   homeworkApi,
   homeworkSubmissionsApi,
   learningMaterialsApi,
@@ -8,6 +9,7 @@ import {
   lessonsApi,
   studentClassesApi,
 } from "../api";
+import AnnouncementList from "../components/AnnouncementList";
 import { useAuth } from "../context/useAuth";
 import { getSafeResourceUrl } from "../utils/resourceUrl";
 import "./ClassManagement.css";
@@ -19,6 +21,7 @@ function StudentClass() {
   const [schoolClass, setSchoolClass] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [homeworkRows, setHomeworkRows] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [submissionDrafts, setSubmissionDrafts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,10 +40,11 @@ function StudentClass() {
       throw new Error("This class is not available in your account.");
     }
 
-    const [classLessons, assignments, submissions] = await Promise.all([
+    const [classLessons, assignments, submissions, classAnnouncements] = await Promise.all([
       lessonsApi.list({ classId: parsedClassId }),
       homeworkApi.list({ classId: parsedClassId }),
       homeworkSubmissionsApi.list({ studentId: user.id }),
+      announcementsApi.list({ classId: parsedClassId }),
     ]);
     const rows = await Promise.all(classLessons.map(async (lesson) => {
       const [materials, progress] = await Promise.all([
@@ -53,13 +57,14 @@ function StudentClass() {
       homework,
       submission: submissions.find((submission) => submission.homework?.id === homework.id) || null,
     }));
-    return { schoolClass: enrollment.schoolClass, lessons: rows, homework: classHomework };
+    return { schoolClass: enrollment.schoolClass, lessons: rows, homework: classHomework, announcements: classAnnouncements };
   }, [classId, user.id]);
 
   const applyClassData = useCallback((data) => {
     setSchoolClass(data.schoolClass);
     setLessons(data.lessons);
     setHomeworkRows(data.homework);
+    setAnnouncements(data.announcements);
     setSubmissionDrafts((current) => ({
       ...Object.fromEntries(data.homework.map(({ homework, submission }) => [
         homework.id,
@@ -157,7 +162,7 @@ function StudentClass() {
   }
 
   return (
-    <main className="management-page">
+    <section className="management-page">
       <Link className="management-back-link" to="/student">← Back to my classes</Link>
       {error && <p className="management-message management-error" role="alert">{error}</p>}
       {success && <p className="management-message management-success" role="status">{success}</p>}
@@ -173,7 +178,7 @@ function StudentClass() {
         <>
           <header className="management-heading">
             <div>
-              <p className="eyebrow">STUDENT CLASS</p>
+              <p className="eyebrow">LEARNING</p>
               <h1>{schoolClass?.className}</h1>
               <p className="page-description">
                 {[schoolClass?.gradeLevel, schoolClass?.schoolYear].filter(Boolean).join(" · ")}
@@ -181,6 +186,11 @@ function StudentClass() {
               </p>
             </div>
           </header>
+
+          <section className="management-card">
+            <h2>Announcements</h2>
+            <AnnouncementList announcements={announcements} />
+          </section>
 
           {lessons.length === 0 ? (
             <div className="management-card management-empty">
@@ -322,7 +332,7 @@ function StudentClass() {
           </section>
         </>
       )}
-    </main>
+    </section>
   );
 }
 

@@ -14,7 +14,11 @@ import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Folder
@@ -41,7 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.it342g02.edubridge.mobile.data.model.Homework
 import com.it342g02.edubridge.mobile.data.model.Lesson
+import com.it342g02.edubridge.mobile.data.model.LearningMaterial
+import com.it342g02.edubridge.mobile.data.model.ParentStudent
 import com.it342g02.edubridge.mobile.data.model.StudentClass
 import com.it342g02.edubridge.mobile.ui.components.Avatar
 import com.it342g02.edubridge.mobile.ui.components.ChipTone
@@ -71,6 +78,19 @@ private enum class ClassTab(val label: String) {
 
 private enum class CreateKind { Enroll, Lesson, Homework, Mission, Announcement }
 
+// Same limits as the web homework form (src/utils/homeworkValidation.js) and the server.
+private const val MAX_HOMEWORK_TITLE = 255
+private const val MAX_HOMEWORK_INSTRUCTIONS = 16000
+
+/** A delete waiting for the teacher to confirm it. */
+private class PendingDelete(val title: String, val message: String, val done: String, val run: suspend () -> Unit)
+
+@Composable
+private fun EditDeleteButtons(what: String, onEdit: () -> Unit, onDelete: () -> Unit) {
+    IconButton(onClick = onEdit) { Icon(Icons.Outlined.Edit, "Edit $what", tint = EduColors.TextMuted) }
+    IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, "Delete $what", tint = EduColors.TextLight) }
+}
+
 @Composable
 fun ClassDetailScreen(
     classId: Long,
@@ -87,6 +107,11 @@ fun ClassDetailScreen(
     var creating by rememberSaveable { mutableStateOf<CreateKind?>(null) }
     var openLessonId by rememberSaveable { mutableStateOf<Long?>(null) }
     var removing by remember { mutableStateOf<StudentClass?>(null) }
+    // set while the Lesson / Homework dialog edits an existing item instead of creating one
+    var editingLesson by remember { mutableStateOf<Lesson?>(null) }
+    var editingHomework by remember { mutableStateOf<Homework?>(null) }
+    var deleting by remember { mutableStateOf<PendingDelete?>(null) }
+    var parentsFor by remember { mutableStateOf<StudentClass?>(null) }
 
     LoadedList(loader) { d ->
         item {
@@ -110,6 +135,14 @@ fun ClassDetailScreen(
                 }
                 Spacer(Modifier.height(14.dp))
                 PrimaryButton("Take attendance", { onTakeAttendance(classId) }, icon = Icons.Outlined.EventAvailable)
+                Spacer(Modifier.height(8.dp))
+                // the Announcements tab sits off-screen in the tab row, so posting is also reachable from here
+                SecondaryButton(
+                    "Post announcement",
+                    { tab = ClassTab.Posts; creating = CreateKind.Announcement },
+                    Modifier.fillMaxWidth(),
+                    Icons.Outlined.Campaign,
+                )
             }
         }
 
@@ -133,7 +166,7 @@ fun ClassDetailScreen(
                         onClick = { tab = t },
                         text = {
                             Text(
-                                t.label,
+                                if (t == ClassTab.Students && d.requests.isNotEmpty()) "${t.label} (${d.requests.size} new)" else t.label,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (t == tab) EduColors.PrimaryDark else EduColors.TextMuted,
                             )
@@ -145,17 +178,60 @@ fun ClassDetailScreen(
 
         when (tab) {
             ClassTab.Students -> {
+                if (d.requests.isNotEmpty()) {
+                    item {
+                        EduCard {
+                            Text("Enrollment requests (${d.requests.size})", style = MaterialTheme.typography.titleMedium)
+                            d.requests.forEach { request ->
+                                val name = request.student?.fullName ?: "Student"
+                                ListItemRow(
+                                    title = name,
+                                    subtitle = listOfNotNull(request.student?.email, request.requestedAt?.let { "Asked ${Dates.formatDate(it)}" })
+                                        .joinToString(" · "),
+                                    leading = { Avatar(request.student?.initials ?: "") },
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PrimaryButton(
+                                        "Accept",
+                                        {
+                                            actions.run("$name is now enrolled.", onSuccess = loader.reload) {
+                                                repo.answerEnrollment(request.id!!, accept = true)
+                                            }
+                                        },
+                                        Modifier.weight(1f),
+                                        loading = actions.busy,
+                                        icon = Icons.Outlined.Check,
+                                    )
+                                    SecondaryButton(
+                                        "Reject",
+                                        {
+                                            actions.run("Declined $name's request.", onSuccess = loader.reload) {
+                                                repo.answerEnrollment(request.id!!, accept = false)
+                                            }
+                                        },
+                                        Modifier.weight(1f).height(46.dp),
+                                        Icons.Outlined.Close,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 item { SecondaryButton("Enroll student", { creating = CreateKind.Enroll }, Modifier.fillMaxWidth(), Icons.Outlined.PersonAdd) }
                 if (d.enrollments.isEmpty()) {
                     item { EduCard { EmptyState(Icons.Outlined.Groups, "No students yet", "Enroll students to track attendance and grades.") } }
                 }
                 items(d.enrollments, key = { "e${it.id}" }) { e ->
+                    val parentNames = d.parentLinks.filter { it.student?.id == e.student?.id }.mapNotNull { it.parent?.fullName }
                     EduCard(onClick = { onOpenStudent(e.id!!) }, padding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
                         ListItemRow(
                             title = e.student?.fullName ?: "Student",
-                            subtitle = e.student?.email,
+                            subtitle = if (parentNames.isEmpty()) "No parent linked" else "Parents: ${parentNames.joinToString()}",
                             leading = { Avatar(e.student?.initials ?: "") },
                         ) {
+                            IconButton(onClick = { parentsFor = e }) {
+                                Icon(Icons.Outlined.FamilyRestroom, "Manage parents", tint = EduColors.Primary)
+                            }
                             IconButton(onClick = { removing = e }) {
                                 Icon(Icons.Outlined.Delete, "Remove from class", tint = EduColors.TextLight)
                             }
@@ -173,9 +249,22 @@ fun ClassDetailScreen(
                     EduCard(onClick = { openLessonId = l.id }) {
                         ListItemRow(
                             title = l.title ?: "Lesson",
-                            subtitle = l.learningObjective ?: l.description,
+                            subtitle = listOfNotNull(Dates.formatDate(l.publishedAt), l.learningObjective ?: l.description)
+                                .joinToString(" · "),
                             icon = Icons.AutoMirrored.Outlined.MenuBook,
-                        ) { StatusChip(Dates.formatDate(l.publishedAt)) }
+                        ) {
+                            EditDeleteButtons(
+                                "lesson",
+                                onEdit = { editingLesson = l; creating = CreateKind.Lesson },
+                                onDelete = {
+                                    deleting = PendingDelete(
+                                        "Delete lesson?",
+                                        "Delete “${l.title}” and its learning materials and completion records?",
+                                        "Lesson deleted",
+                                    ) { repo.deleteLesson(l.id!!) }
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -189,12 +278,19 @@ fun ClassDetailScreen(
                     EduCard(onClick = { onOpenHomework(h.id!!) }) {
                         ListItemRow(
                             title = h.title ?: "Homework",
-                            subtitle = "Tap to review submissions",
+                            subtitle = "${Dates.dueLabel(h.dueDate)} · Tap to review submissions",
                             icon = Icons.AutoMirrored.Outlined.Assignment,
                         ) {
-                            StatusChip(
-                                Dates.dueLabel(h.dueDate),
-                                if (Dates.isPast(h.dueDate)) ChipTone.Neutral else ChipTone.Primary,
+                            EditDeleteButtons(
+                                "homework",
+                                onEdit = { editingHomework = h; creating = CreateKind.Homework },
+                                onDelete = {
+                                    deleting = PendingDelete(
+                                        "Delete homework?",
+                                        "Delete “${h.title}” and all of its student submissions? This cannot be undone.",
+                                        "Homework deleted",
+                                    ) { repo.deleteHomework(h.id!!) }
+                                },
                             )
                         }
                     }
@@ -227,6 +323,13 @@ fun ClassDetailScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(a.title ?: "Announcement", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             if (a.priority.equals("HIGH", true)) StatusChip("Important", ChipTone.Warning)
+                            IconButton(onClick = {
+                                deleting = PendingDelete(
+                                    "Delete announcement?",
+                                    "Delete “${a.title}”? Students and parents will no longer see it.",
+                                    "Announcement deleted",
+                                ) { repo.deleteAnnouncement(a.id!!) }
+                            }) { Icon(Icons.Outlined.Delete, "Delete announcement", tint = EduColors.TextLight) }
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(a.message ?: "", style = MaterialTheme.typography.bodyMedium)
@@ -239,7 +342,8 @@ fun ClassDetailScreen(
     }
 
     val detail = (loader.state as? Load.Ready)?.data
-    val done: () -> Unit = { creating = null; loader.reload() }
+    val close: () -> Unit = { creating = null; editingLesson = null; editingHomework = null }
+    val done: () -> Unit = { close(); loader.reload() }
 
     when (creating) {
         CreateKind.Enroll -> EnrollDialog(
@@ -251,13 +355,18 @@ fun ClassDetailScreen(
         )
 
         CreateKind.Lesson -> {
-            var title by rememberSaveable { mutableStateOf("") }
-            var description by rememberSaveable { mutableStateOf("") }
-            var objective by rememberSaveable { mutableStateOf("") }
-            var content by rememberSaveable { mutableStateOf("") }
-            FormDialog("New lesson", "Publish", { creating = null }, {
-                actions.run("Lesson published", onSuccess = done) {
-                    repo.createLesson(classId, title.trim(), description.trim(), objective.trim(), content.trim())
+            val editing = editingLesson
+            var title by rememberSaveable { mutableStateOf(editing?.title ?: "") }
+            var description by rememberSaveable { mutableStateOf(editing?.description ?: "") }
+            var objective by rememberSaveable { mutableStateOf(editing?.learningObjective ?: "") }
+            var content by rememberSaveable { mutableStateOf(editing?.content ?: "") }
+            FormDialog(if (editing == null) "New lesson" else "Edit lesson", if (editing == null) "Publish" else "Save", close, {
+                actions.run(if (editing == null) "Lesson published" else "Lesson updated", onSuccess = done) {
+                    if (editing == null) {
+                        repo.createLesson(classId, title.trim(), description.trim(), objective.trim(), content.trim())
+                    } else {
+                        repo.updateLesson(classId, editing, title.trim(), description.trim(), objective.trim(), content.trim())
+                    }
                 }
             }, confirmEnabled = title.isNotBlank(), busy = actions.busy) {
                 EduTextField("Title", title, { title = it })
@@ -268,17 +377,41 @@ fun ClassDetailScreen(
         }
 
         CreateKind.Homework -> {
-            var title by rememberSaveable { mutableStateOf("") }
-            var description by rememberSaveable { mutableStateOf("") }
-            var due by remember { mutableStateOf<LocalDate?>(LocalDate.now().plusDays(7)) }
-            FormDialog("Assign homework", "Assign", { creating = null }, {
-                actions.run("Homework assigned", onSuccess = done) {
-                    repo.createHomework(classId, title.trim(), description.trim(), due?.let(Dates::endOfDayIso))
+            val editing = editingHomework
+            var title by rememberSaveable { mutableStateOf(editing?.title ?: "") }
+            var description by rememberSaveable { mutableStateOf(editing?.description ?: "") }
+            var due by remember {
+                mutableStateOf(
+                    if (editing == null) LocalDate.now().plusDays(7)
+                    else Dates.parseDateTime(editing.dueDate)?.toLocalDate(),
+                )
+            }
+            // the due time is 23:59 on the chosen day, so today still counts as "in the future"
+            val dueError = when {
+                due == null -> "A due date is required."
+                due!!.isBefore(LocalDate.now()) -> "The due date must be today or later."
+                else -> null
+            }
+            FormDialog(if (editing == null) "Assign homework" else "Edit homework", if (editing == null) "Assign" else "Save", close, {
+                actions.run(if (editing == null) "Homework assigned" else "Homework updated", onSuccess = done) {
+                    val dueIso = Dates.endOfDayIso(due!!)
+                    if (editing == null) {
+                        repo.createHomework(classId, title.trim(), description.trim(), dueIso)
+                    } else {
+                        repo.updateHomework(editing, title.trim(), description.trim(), dueIso)
+                    }
                 }
-            }, confirmEnabled = title.isNotBlank(), busy = actions.busy) {
-                EduTextField("Title", title, { title = it })
-                EduTextField("Instructions", description, { description = it }, singleLine = false, minLines = 3)
+            }, confirmEnabled = title.isNotBlank() && description.isNotBlank() && dueError == null, busy = actions.busy) {
+                EduTextField("Title", title, { title = it.take(MAX_HOMEWORK_TITLE) })
+                EduTextField(
+                    "Instructions",
+                    description,
+                    { description = it.take(MAX_HOMEWORK_INSTRUCTIONS) },
+                    singleLine = false,
+                    minLines = 3,
+                )
                 DateField("Due date", due) { due = it }
+                dueError?.let { Text(it, color = EduColors.Danger, style = MaterialTheme.typography.bodySmall) }
             }
         }
 
@@ -293,10 +426,10 @@ fun ClassDetailScreen(
                 actions.run("Family mission created", onSuccess = done) {
                     repo.createMission(
                         classId, title.trim(), description.trim(), objective.trim(), instructions.trim(),
-                        points.toIntOrNull() ?: 0, due?.let(Dates::endOfDayIso),
+                        points.toIntOrNull() ?: 0, Dates.endOfDayIso(due!!),
                     )
                 }
-            }, confirmEnabled = title.isNotBlank(), busy = actions.busy) {
+            }, confirmEnabled = title.isNotBlank() && due != null, busy = actions.busy) {
                 EduTextField("Title", title, { title = it }, placeholder = "e.g. Measure your kitchen")
                 EduTextField("Description", description, { description = it }, singleLine = false, minLines = 2)
                 EduTextField("Learning objective", objective, { objective = it })
@@ -336,6 +469,33 @@ fun ClassDetailScreen(
         if (lesson != null) LessonMaterialsDialog(lesson) { openLessonId = null }
     }
 
+    parentsFor?.let { e ->
+        ParentsDialog(
+            enrollment = e,
+            links = detail?.parentLinks.orEmpty().filter { it.student?.id == e.student?.id },
+            onDismiss = { parentsFor = null },
+            onLink = { parentId ->
+                actions.run("Parent linked", onSuccess = loader.reload) { repo.linkParent(parentId, e.student?.id!!) }
+            },
+            onUnlink = { link ->
+                actions.run("Parent unlinked", onSuccess = loader.reload) { repo.unlinkParent(link.id!!) }
+            },
+        )
+    }
+
+    deleting?.let { d ->
+        ConfirmDialog(
+            title = d.title,
+            message = d.message,
+            confirmText = "Delete",
+            onDismiss = { deleting = null },
+            onConfirm = {
+                deleting = null
+                actions.run(d.done, onSuccess = loader.reload) { d.run() }
+            },
+        )
+    }
+
     removing?.let { e ->
         ConfirmDialog(
             title = "Remove student?",
@@ -347,6 +507,65 @@ fun ClassDetailScreen(
                 actions.run("Student removed", onSuccess = loader.reload) { repo.unenroll(e.id!!) }
             },
         )
+    }
+}
+
+/** Link parent accounts to one enrolled student (and unlink them). */
+@Composable
+private fun ParentsDialog(
+    enrollment: StudentClass,
+    links: List<ParentStudent>,
+    onDismiss: () -> Unit,
+    onLink: (Long) -> Unit,
+    onUnlink: (ParentStudent) -> Unit,
+) {
+    val repo = LocalAppContainer.current.repository
+    val parents = rememberLoader(Unit) { repo.allParents() }
+    var query by rememberSaveable { mutableStateOf("") }
+    val linkedIds = links.mapNotNull { it.parent?.id }.toSet()
+
+    FormDialog("Parents of ${enrollment.student?.fullName ?: "student"}", "Done", onDismiss, onDismiss) {
+        Text("LINKED PARENTS", style = MaterialTheme.typography.labelSmall)
+        if (links.isEmpty()) Text("No parent linked yet.", style = MaterialTheme.typography.bodySmall)
+        links.forEach { link ->
+            ListItemRow(
+                title = link.parent?.fullName ?: "Parent",
+                subtitle = link.parent?.email,
+                leading = { Avatar(link.parent?.initials ?: "", 32.dp) },
+            ) {
+                IconButton(onClick = { onUnlink(link) }) {
+                    Icon(Icons.Outlined.Delete, "Unlink parent", tint = EduColors.TextLight)
+                }
+            }
+        }
+
+        Text("LINK A PARENT", style = MaterialTheme.typography.labelSmall)
+        EduTextField("Search", query, { query = it }, placeholder = "Name or email")
+        when (val s = parents.state) {
+            is Load.Loading -> Text("Loading parents...", style = MaterialTheme.typography.bodySmall)
+            is Load.Error -> Text(s.message, color = EduColors.Danger, style = MaterialTheme.typography.bodySmall)
+            is Load.Ready -> {
+                val available = s.data
+                    .filter { it.id !in linkedIds }
+                    .filter {
+                        query.isBlank() || it.fullName.contains(query, true) || (it.email ?: "").contains(query, true)
+                    }
+                if (available.isEmpty()) {
+                    Text(
+                        "No matching parent accounts. Parents appear here after they sign up.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                available.take(30).forEach { parent ->
+                    ListItemRow(
+                        title = parent.fullName,
+                        subtitle = parent.email,
+                        leading = { Avatar(parent.initials, 32.dp) },
+                        onClick = { onLink(parent.id!!) },
+                    ) { Icon(Icons.Outlined.PersonAdd, null, tint = EduColors.Primary) }
+                }
+            }
+        }
     }
 }
 
@@ -392,6 +611,8 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
     val actions = rememberActionRunner()
     val materials = rememberLoader(lesson.id) { repo.materials(lesson.id!!) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<LearningMaterial?>(null) }
+    var deleting by remember { mutableStateOf<LearningMaterial?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf("") }
@@ -399,7 +620,11 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
 
     FormDialog(
         title = lesson.title ?: "Lesson",
-        confirmText = if (adding) "Add material" else "Close",
+        confirmText = when {
+            !adding -> "Close"
+            editing != null -> "Save material"
+            else -> "Add material"
+        },
         busy = actions.busy,
         confirmEnabled = !adding
                 || (name.isNotBlank() && description.isNotBlank() && type.isNotBlank() && url.isNotBlank()),
@@ -408,9 +633,16 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
             if (!adding) {
                 onDismiss()
             } else {
-                actions.run("Material added", onSuccess = {
-                    adding = false; name = ""; description = ""; type = ""; url = ""; materials.reload()
-                }) { repo.addMaterial(lesson.id!!, name.trim(), description.trim(), type.trim(), url.trim()) }
+                val target = editing
+                actions.run(if (target == null) "Material added" else "Material updated", onSuccess = {
+                    adding = false; editing = null; name = ""; description = ""; type = ""; url = ""; materials.reload()
+                }) {
+                    if (target == null) {
+                        repo.addMaterial(lesson.id!!, name.trim(), description.trim(), type.trim(), url.trim())
+                    } else {
+                        repo.updateMaterial(lesson.id!!, target, name.trim(), description.trim(), type.trim(), url.trim())
+                    }
+                }
             }
         },
     ) {
@@ -430,7 +662,19 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
                 title = m.materialName ?: "Material",
                 subtitle = listOfNotNull(m.materialType, m.fileUrl).joinToString(" · "),
                 icon = Icons.Outlined.Folder,
-            )
+            ) {
+                if (!adding) {
+                    EditDeleteButtons(
+                        "material",
+                        onEdit = {
+                            editing = m; adding = true
+                            name = m.materialName ?: ""; description = m.description ?: ""
+                            type = m.materialType ?: ""; url = m.fileUrl ?: ""
+                        },
+                        onDelete = { deleting = m },
+                    )
+                }
+            }
         }
 
         if (adding) {
@@ -441,5 +685,18 @@ private fun LessonMaterialsDialog(lesson: Lesson, onDismiss: () -> Unit) {
         } else {
             SecondaryButton("Add material", { adding = true }, Modifier.fillMaxWidth(), Icons.Outlined.Add)
         }
+    }
+
+    deleting?.let { m ->
+        ConfirmDialog(
+            title = "Delete material?",
+            message = "Delete “${m.materialName}”?",
+            confirmText = "Delete",
+            onDismiss = { deleting = null },
+            onConfirm = {
+                deleting = null
+                actions.run("Material deleted", onSuccess = materials.reload) { repo.deleteMaterial(m.id!!) }
+            },
+        )
     }
 }

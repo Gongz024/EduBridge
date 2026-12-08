@@ -21,7 +21,8 @@ function scoreText(grade) {
   return grade.maxScore == null ? String(grade.score) : `${grade.score} / ${grade.maxScore}`;
 }
 
-function AcademicRecordHistory({ attendance = [], grades = [], showStudent = false }) {
+// showAttendance / showGrades: render just one of the two histories (the parent Grades page shows grades only).
+function AcademicRecordHistory({ attendance = [], grades = [], showStudent = false, showAttendance = true, showGrades = true }) {
   const [classFilter, setClassFilter] = useState("");
   const [attendanceDate, setAttendanceDate] = useState("");
   const classOptions = useMemo(() => {
@@ -49,7 +50,7 @@ function AcademicRecordHistory({ attendance = [], grades = [], showStudent = fal
       <div className="academic-record-heading">
         <div>
           <p className="eyebrow">ACADEMIC RECORDS</p>
-          <h2>Attendance and grades</h2>
+          <h2>{[showAttendance && "Attendance", showGrades && "Grades"].filter(Boolean).join(" and ")}</h2>
         </div>
         <div className="academic-record-filters">
           <label>
@@ -59,14 +60,14 @@ function AcademicRecordHistory({ attendance = [], grades = [], showStudent = fal
               {classOptions.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
-          <label>
+          {showAttendance && <label>
             Attendance date
             <input onChange={(event) => setAttendanceDate(event.target.value)} type="date" value={attendanceDate} />
-          </label>
+          </label>}
         </div>
       </div>
 
-      <section>
+      {showAttendance && <section>
         <h3>Attendance history</h3>
         {visibleAttendance.length === 0 ? (
           <p className="academic-record-empty">No attendance records match these filters.</p>
@@ -98,9 +99,9 @@ function AcademicRecordHistory({ attendance = [], grades = [], showStudent = fal
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
-      <section>
+      {showGrades && <section>
         <h3>Grade history</h3>
         {visibleGrades.length === 0 ? (
           <p className="academic-record-empty">No grade records match this class filter.</p>
@@ -132,7 +133,7 @@ function AcademicRecordHistory({ attendance = [], grades = [], showStudent = fal
             </table>
           </div>
         )}
-      </section>
+      </section>}
     </section>
   );
 }

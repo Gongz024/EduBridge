@@ -31,8 +31,7 @@ public class UserService {
         this.parentStudentRepository = parentStudentRepository;
     }
 
-    public User createTeacherAccount(User user) {
-        user.setRole(Role.TEACHER);
+    public User createSignupAccount(User user) {
         return saveNewUser(user);
     }
 

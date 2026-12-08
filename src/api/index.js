@@ -34,8 +34,18 @@ export const userBadgesApi = resource("/user-badges");
 export const parentStudentsApi = {
   ...resource("/parent-students"),
 };
-// filters: ?teacherId=
-export const classesApi = resource("/classes");
+// filters: ?teacherId=; catalog() is every class, for a student choosing one to join
+export const classesApi = {
+  ...resource("/classes"),
+  catalog: () => api.get("/classes/catalog"),
+};
+// filters: ?classId= (teacher: pending requests; student: all of their own)
+export const enrollmentRequestsApi = {
+  list: (params) => api.get("/enrollment-requests", params),
+  create: (classId) => api.post("/enrollment-requests", { schoolClass: { id: classId } }),
+  accept: (id) => api.post(`/enrollment-requests/${id}/accept`),
+  reject: (id) => api.post(`/enrollment-requests/${id}/reject`),
+};
 // filters: ?classId= | ?studentId=
 export const studentClassesApi = resource("/student-classes");
 // filters: ?classId=

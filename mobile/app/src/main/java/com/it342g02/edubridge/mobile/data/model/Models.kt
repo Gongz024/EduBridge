@@ -55,6 +55,16 @@ data class StudentClass(
     val enrollmentDate: String? = null,
 )
 
+/** A student's request to join a class; status is PENDING, ACCEPTED or REJECTED. */
+data class EnrollmentRequest(
+    val id: Long? = null,
+    val student: User? = null,
+    val schoolClass: SchoolClass? = null,
+    val status: String? = null,
+    val requestedAt: String? = null,
+    val respondedAt: String? = null,
+)
+
 data class ParentStudent(
     val id: Long? = null,
     val parent: User? = null,
@@ -127,6 +137,8 @@ data class Notification(
     val announcement: Announcement? = null,
     val homework: Homework? = null,
     val mission: FamilyLearningMission? = null,
+    // the class an enrollment notification is about; kept so marking it read doesn't clear it
+    val schoolClass: SchoolClass? = null,
     val notificationType: String? = null,
     val message: String? = null,
     val deliveryMethod: DeliveryMethod? = null,
